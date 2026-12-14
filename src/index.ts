@@ -51,4 +51,4 @@ export {
   upsertInkShaderSvgPlate,
 } from "./inkShaders.js";
 export type { InkShaderPlateOptions } from "./inkShaders.js";
-export { applyMovableType, mountPresswork } from "./dom.js";
+export { applyMovableType, applyParagraphPress, mountPresswork } from "./dom.js";

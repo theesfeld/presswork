@@ -168,9 +168,9 @@ const INK_CLASS = {
 /**
  * Wraps ANY heading, paragraph, body content block, or graphic in a physically-calibrated
  * mechanical printmaking ink shader with optional per-element `inkType`, `viscosity`,
- * `bleed`, `pressure`, `tooth`, `distress`, `movable`, `rollerVariation`, and `roughness` controls!
+ * `bleed`, `pressure`, `tooth`, `distress`, `movable`, `lines`, `rollerVariation`, and `roughness` controls!
  */
-export const PressText = forwardRef(function PressText({ effect = "letterpress", as = "span", inkType, viscosity, bleed, pressure, tooth, distress, movable, rollerVariation, roughness, seed, className = "", style, children, ...rest }, ref) {
+export const PressText = forwardRef(function PressText({ effect = "letterpress", as = "span", inkType, viscosity, bleed, pressure, tooth, distress, movable, lines, rollerVariation, roughness, seed, className = "", style, children, ...rest }, ref) {
     const pw = usePresswork();
     const hasCustomVars = inkType !== undefined ||
         viscosity !== undefined ||
@@ -207,9 +207,11 @@ export const PressText = forwardRef(function PressText({ effect = "letterpress",
         }
         : style;
     const movableAttr = movable === true ? "1" : typeof movable === "number" && movable > 0 ? String(movable) : undefined;
+    const linesAttr = lines === true ? "1" : typeof lines === "number" && lines > 0 ? String(lines) : undefined;
     return React.createElement(as, {
         ...rest,
         ...(movableAttr ? { "data-pw-movable": movableAttr } : {}),
+        ...(linesAttr ? { "data-pw-lines": linesAttr } : {}),
         ref,
         style: mergedStyle,
         className: `${inkCls}${className ? ` ${className}` : ""}`.trim(),

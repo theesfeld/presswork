@@ -99,8 +99,8 @@ function hashStr(str: string, seed: number): number {
 
 /**
  * Simulates hand-set movable metal type locked into a press chase:
- * gives each glyph deterministic sub-pixel baseline bounce (`±0.55px`),
- * plumb micro-tilt (`±0.48deg`), and subtle per-sort ink weight variation (`0.91..1.00`),
+ * gives each glyph deterministic sub-pixel baseline bounce (`±0.40px`),
+ * plumb micro-tilt (`±0.34deg`), and subtle per-sort ink weight variation (`0.92..1.00`),
  * eliminating sterile mathematical digital alignment while preserving full screen-reader
  * accessibility via `aria-label`.
  */
@@ -146,10 +146,10 @@ export function applyMovableType(
         frag.appendChild(document.createTextNode(ch));
         continue;
       }
-      const dy = ((nextRand() - 0.5) * 1.15 * jitter).toFixed(2);
-      const dx = ((nextRand() - 0.5) * 0.35 * jitter).toFixed(2);
-      const rot = ((nextRand() - 0.5) * 0.96 * jitter).toFixed(2);
-      const op = (1.0 - nextRand() * 0.085 * Math.min(jitter, 1.3)).toFixed(3);
+      const dy = ((nextRand() - 0.5) * 0.82 * jitter).toFixed(2);
+      const dx = ((nextRand() - 0.5) * 0.28 * jitter).toFixed(2);
+      const rot = ((nextRand() - 0.5) * 0.68 * jitter).toFixed(2);
+      const op = (1.0 - nextRand() * 0.075 * Math.min(jitter, 1.3)).toFixed(3);
       const span = document.createElement("span");
       span.className = "pw-sort";
       span.setAttribute("aria-hidden", "true");
@@ -164,13 +164,163 @@ export function applyMovableType(
   el.dataset.pwMovableApplied = "1";
 }
 
+const paragraphResizeObservers = new WeakMap<HTMLElement, { ro: ResizeObserver; lastWidth: number }>();
+
 /**
- * Framework-agnostic DOM controller for `@theesfeld/presswork` v0.6.0.
+ * Simulates cast Linotype slugs / hand-composed lines inside a body paragraph:
+ * detects each rendered visual line via `Range.getClientRects()` and applies authentic
+ * line-to-line pressroom variation — micro-slug tilt (`±0.05..0.11deg`), left-edge quad
+ * lockup drift (`±0.25..0.55px`), leading burr breathing (clamped adjacent delta), and a
+ * continuous Vandercook brayer-pass ink density wave (`0.89..1.00`) across consecutive lines!
+ *
+ * Automatically re-measures cleanly if the paragraph's container width changes.
+ */
+export function applyParagraphPress(
+  el: HTMLElement,
+  opts: { intensity?: number; seed?: number; newsprint?: boolean } = {},
+): void {
+  if (typeof document === "undefined" || typeof document.createRange !== "function") return;
+  const intensity = Math.max(0, Math.min(2.0, opts.intensity ?? 1.0));
+  if (intensity <= 0) return;
+
+  const origText = (el.dataset.pwOrigText ?? el.textContent ?? "").replace(/\s+/g, " ").trim();
+  if (!origText) return;
+  el.dataset.pwOrigText = origText;
+  if (!el.getAttribute("aria-label")) {
+    el.setAttribute("aria-label", origText);
+  }
+
+  const measureAndWrap = () => {
+    const rect = el.getBoundingClientRect();
+    if (!rect || rect.width < 20) return;
+
+    // Restore plain text to measure true natural word wrapping at the current column width
+    el.textContent = origText;
+    const textNode = el.firstChild;
+    if (!textNode || textNode.nodeType !== Node.TEXT_NODE) return;
+
+    const words: Array<{ start: number; end: number }> = [];
+    // Split on whitespace AND after hyphens so hyphenated words like "hand-set" cluster accurately across wraps
+    const re = /[^\s-]+-|[^\s-]+/g;
+    let m: RegExpExecArray | null;
+    while ((m = re.exec(origText)) !== null) {
+      words.push({ start: m.index, end: m.index + m[0].length });
+    }
+    if (words.length <= 1) return;
+
+    const range = document.createRange();
+    const lines: string[] = [];
+    let currentLineStart = words[0].start;
+    let currentLineEnd = words[0].end;
+    let currentTop = -9999;
+
+    for (let i = 0; i < words.length; i++) {
+      const w = words[i];
+      range.setStart(textNode, w.start);
+      range.setEnd(textNode, w.end);
+      const rects = range.getClientRects();
+      const top = rects.length > 0 ? rects[0].top : currentTop;
+      if (i === 0) {
+        currentTop = top;
+        currentLineStart = w.start;
+        currentLineEnd = w.end;
+      } else if (Math.abs(top - currentTop) > 4.5) {
+        lines.push(origText.slice(currentLineStart, currentLineEnd));
+        currentTop = top;
+        currentLineStart = w.start;
+        currentLineEnd = w.end;
+      } else {
+        currentLineEnd = w.end;
+      }
+    }
+    lines.push(origText.slice(currentLineStart, currentLineEnd));
+
+    const hostStock = el.closest("[data-presswork-stock]")?.getAttribute("data-presswork-stock") ?? "";
+    const isNews = opts.newsprint ?? hostStock === "aged-newsprint";
+
+    const maxTilt = (isNews ? 0.16 : 0.095) * intensity;
+    const maxDx = (isNews ? 0.85 : 0.48) * intensity;
+    const maxDy = (isNews ? 0.36 : 0.24) * intensity;
+    const waveAmp = (isNews ? 0.055 : 0.036) * intensity;
+    const slugNoiseAmp = (isNews ? 0.045 : 0.028) * intensity;
+    const minOpacity = isNews ? 0.83 : 0.89;
+
+    let s = hashStr(origText, (opts.seed ?? 1450) + 911);
+    const nextRand = (): number => {
+      s ^= s << 13;
+      s ^= s >>> 17;
+      s ^= s << 5;
+      return (s >>> 0) / 4294967296;
+    };
+
+    const frag = document.createDocumentFragment();
+    let prevDy = 0;
+    const phase = nextRand() * Math.PI * 2;
+
+    for (let i = 0; i < lines.length; i++) {
+      const tilt = ((nextRand() - 0.5) * 2 * maxTilt).toFixed(3);
+      const dx = ((nextRand() - 0.5) * 2 * maxDx).toFixed(2);
+      let rawDy = (nextRand() - 0.5) * 2 * maxDy;
+      // Clamp adjacent-line vertical delta so baselines never crowd or collide
+      const maxDelta = isNews ? 0.50 : 0.38;
+      if (rawDy - prevDy > maxDelta) rawDy = prevDy + maxDelta;
+      if (rawDy - prevDy < -maxDelta) rawDy = prevDy - maxDelta;
+      prevDy = rawDy;
+
+      // Smooth Vandercook form-roller wave + independent Linotype slug density + makeready edge-bite
+      const rollerWave = Math.sin(i * 1.15 + phase) * waveAmp;
+      const slugDelta = (nextRand() - 0.5) * 2 * slugNoiseAmp;
+      const edgeBite = i === 0 || i === lines.length - 1 ? 0.018 : 0;
+      const baseDensity = isNews ? 0.915 : 0.952;
+      const opacity = Math.max(minOpacity, Math.min(1.0, baseDensity + rollerWave + slugDelta + edgeBite)).toFixed(3);
+
+      const lineSpan = document.createElement("span");
+      lineSpan.className = "pw-line";
+      lineSpan.setAttribute("aria-hidden", "true");
+      lineSpan.textContent = lines[i];
+      lineSpan.style.display = "block";
+      lineSpan.style.transformOrigin = "18% 50%";
+      lineSpan.style.transform = `translate(${dx}px, ${rawDy.toFixed(2)}px) rotate(${tilt}deg)`;
+      lineSpan.style.opacity = opacity;
+      frag.appendChild(lineSpan);
+    }
+
+    el.textContent = "";
+    el.appendChild(frag);
+    el.dataset.pwLinesApplied = "1";
+  };
+
+  measureAndWrap();
+
+  if (typeof document !== "undefined" && document.fonts && typeof document.fonts.ready?.then === "function") {
+    void document.fonts.ready.then(() => {
+      if (el.isConnected) measureAndWrap();
+    });
+  }
+
+  if (typeof ResizeObserver !== "undefined" && !paragraphResizeObservers.has(el)) {
+    const state = { lastWidth: el.getBoundingClientRect().width, ro: null as unknown as ResizeObserver };
+    const ro = new ResizeObserver((entries) => {
+      const w = entries[0]?.contentRect.width ?? 0;
+      if (Math.abs(w - state.lastWidth) > 6) {
+        state.lastWidth = w;
+        measureAndWrap();
+      }
+    });
+    state.ro = ro;
+    paragraphResizeObservers.set(el, state);
+    ro.observe(el);
+  }
+}
+
+/**
+ * Framework-agnostic DOM controller for `@theesfeld/presswork` v0.7.0.
  *
  * Synthesizes 100% NON-REPEATING 1:1 full-sheet photographic archival paper substrates,
  * mounts the paper-coupled `<feImage>` SVG printmaking shader plate (including `body-press`,
- * variable `distress`, `viscosity`, `bleed`, `pressure`, `tooth`, `inkType`, and hand-set
- * `movable` sort micro-jitter), and binds CSS custom properties onto `target`.
+ * variable `distress`, `viscosity`, `bleed`, `pressure`, `tooth`, `inkType`, hand-set
+ * `movable` sort micro-jitter, and Linotype `lines` per-line paragraph variation), and
+ * binds CSS custom properties onto `target`.
  */
 export function mountPresswork(initial: PressworkConfig = {}): PressworkHandle {
   const target: HTMLElement | null =
@@ -219,7 +369,7 @@ export function mountPresswork(initial: PressworkConfig = {}): PressworkHandle {
     const scope: ParentNode | null = root ?? target ?? document;
     if (!scope || typeof scope.querySelectorAll !== "function") return;
     const nodes = scope.querySelectorAll<HTMLElement>(
-      "[data-pw-bleed], [data-pw-viscosity], [data-pw-pressure], [data-pw-tooth], [data-pw-distress], [data-pw-ink-type], [data-pw-roller], [data-pw-roughness], [data-pw-movable]",
+      "[data-pw-bleed], [data-pw-viscosity], [data-pw-pressure], [data-pw-tooth], [data-pw-distress], [data-pw-ink-type], [data-pw-roller], [data-pw-roughness], [data-pw-movable], [data-pw-lines]",
     );
     nodes.forEach((el) => {
       if (!config.enabled) {
@@ -230,6 +380,15 @@ export function mountPresswork(initial: PressworkConfig = {}): PressworkHandle {
       if (movableAttr !== null && movableAttr !== "false" && movableAttr !== "0") {
         const j = movableAttr === "" || movableAttr === "true" ? 1.0 : parseOptNum(movableAttr) ?? 1.0;
         applyMovableType(el, { jitter: j, seed: parseOptNum(el.getAttribute("data-pw-seed")) ?? config.seed });
+      }
+      const linesAttr = el.getAttribute("data-pw-lines");
+      if (linesAttr !== null && linesAttr !== "false" && linesAttr !== "0") {
+        const lInt = linesAttr === "" || linesAttr === "true" ? 1.0 : parseOptNum(linesAttr) ?? 1.0;
+        applyParagraphPress(el, {
+          intensity: lInt,
+          seed: parseOptNum(el.getAttribute("data-pw-seed")) ?? config.seed,
+          newsprint: config.stock === "aged-newsprint",
+        });
       }
       const hasInkVars =
         el.hasAttribute("data-pw-bleed") ||

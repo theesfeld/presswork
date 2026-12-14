@@ -100,9 +100,10 @@
   mix-blend-mode: normal;
 }
 
+/* Letterpress platen impression uses normal blend so the sunlit #FFFDF8 lower-right cotton deboss ridge stays 100% visible */
 .pw-ink-letterpress {
   filter: var(--pw-ink-letterpress);
-  mix-blend-mode: multiply;
+  mix-blend-mode: normal;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -167,15 +168,22 @@
   filter: var(--pw-ink-etch);
 }
 
-/* Letterpress debossed horizontal rule (pressed metal brass rule into cotton paper) */
+/* Letterpress debossed brass rule with authentic end-bite ink pooling & sunlit cotton lip */
 .pw-deboss-rule {
   border: 0;
-  height: 1px;
-  background: currentColor;
-  opacity: 0.72;
+  height: 1.5px;
+  background: linear-gradient(
+    90deg,
+    currentColor 0%,
+    color-mix(in srgb, currentColor 82%, transparent) 8%,
+    color-mix(in srgb, currentColor 92%, transparent) 48%,
+    color-mix(in srgb, currentColor 80%, transparent) 88%,
+    currentColor 100%
+  );
+  opacity: 0.90;
   filter: var(--pw-ink-letterpress);
-  transform: rotate(-0.08deg);
-  box-shadow: 0 1px 0 rgba(255, 253, 247, 0.78);
+  transform: rotate(-0.07deg);
+  box-shadow: 0 1px 0 rgba(255, 253, 247, 0.72);
 }
 
 /* Natural flatbed-scanner sheet micro-skew (breaks sterile 0.000deg computer alignment) */
@@ -187,6 +195,11 @@
 .pw-sort {
   display: inline-block;
   will-change: transform;
+}
+
+.pw-line {
+  display: block;
+  transform-origin: 18% 50%;
 }
 
 [data-presswork-polarity="dark"] .pw-deboss-rule,

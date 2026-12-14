@@ -30,35 +30,98 @@
     .controls {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 14px;
       align-items: center;
-      padding: 10px 14px;
-      border: 1px solid rgba(24, 25, 27, 0.35);
+      padding: 9px 14px;
+      border: 1px solid rgba(24, 25, 27, 0.24);
       margin-bottom: 24px;
       font-family: 'JetBrains Mono', ui-monospace, monospace;
-      font-size: 11.5px;
+      font-size: 11px;
+      letter-spacing: 0.03em;
     }
     html[data-presswork-polarity="dark"] .controls {
-      border-color: rgba(236, 234, 228, 0.28);
+      border-color: rgba(236, 234, 228, 0.22);
     }
-    .controls select, .controls button, .controls input[type="range"] {
+    .controls label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .controls select, .controls button {
       font-family: inherit;
-      font-size: 11.5px;
+      font-size: 11px;
       padding: 4px 8px;
-      border: 1px solid currentColor;
+      border: 1px solid rgba(24, 25, 27, 0.45);
       background: transparent;
       color: inherit;
       cursor: pointer;
+    }
+    html[data-presswork-polarity="dark"] .controls select,
+    html[data-presswork-polarity="dark"] .controls button {
+      border-color: rgba(236, 234, 228, 0.42);
+      background-color: #18191C;
+    }
+    .controls input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 96px;
+      height: 16px;
+      background: transparent;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+    }
+    .controls input[type="range"]::-webkit-slider-runnable-track {
+      height: 2px;
+      background: currentColor;
+      opacity: 0.42;
+    }
+    .controls input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 10px;
+      height: 10px;
+      margin-top: -4px;
+      background: currentColor;
+      border: 1px solid currentColor;
+      border-radius: 0;
     }
     .sheet {
       padding: 34px 40px 38px;
     }
     .press-rule-double {
-      height: 5px;
-      border-top: 2px solid currentColor;
-      border-bottom: 1px solid currentColor;
-      filter: var(--pw-ink-letterpress);
+      position: relative;
+      height: 6px;
       margin: 0 0 18px;
+      filter: var(--pw-ink-letterpress);
+    }
+    .press-rule-double::before,
+    .press-rule-double::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      background: linear-gradient(
+        90deg,
+        currentColor 0%,
+        color-mix(in srgb, currentColor 82%, transparent) 6%,
+        color-mix(in srgb, currentColor 94%, transparent) 46%,
+        color-mix(in srgb, currentColor 80%, transparent) 92%,
+        currentColor 100%
+      );
+    }
+    .press-rule-double::before {
+      top: 0;
+      height: 2px;
+      box-shadow: 0 1px 0 rgba(255, 253, 247, 0.65);
+    }
+    .press-rule-double::after {
+      bottom: 0;
+      height: 1px;
+      opacity: 0.85;
+    }
+    html[data-presswork-polarity="dark"] .press-rule-double::before {
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08);
     }
     .press-rule-double.bottom {
       margin: 26px 0 0;
@@ -72,7 +135,7 @@
       font-size: 10px;
       letter-spacing: 0.14em;
       text-transform: uppercase;
-      opacity: 0.78;
+      opacity: 0.82;
       margin-bottom: 14px;
     }
     .masthead {
@@ -81,25 +144,32 @@
       font-size: clamp(48px, 6.4vw, 82px);
       font-weight: 700;
       line-height: 0.94;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.025em;
     }
     .masthead em {
       font-style: italic;
       font-weight: 400;
-      margin-right: 0.06em;
+      margin-right: -0.04em;
     }
     .lead {
       font-family: 'EB Garamond', Georgia, serif;
       font-size: 19px;
       line-height: 1.5;
       margin: 12px 0 24px;
-      max-width: 74ch;
+      max-width: 72ch;
     }
     .rule {
       border: 0;
-      height: 2px;
-      background: currentColor;
-      opacity: 0.72;
+      height: 1px;
+      background: linear-gradient(
+        90deg,
+        currentColor 0%,
+        color-mix(in srgb, currentColor 76%, transparent) 12%,
+        color-mix(in srgb, currentColor 90%, transparent) 54%,
+        color-mix(in srgb, currentColor 72%, transparent) 88%,
+        currentColor 100%
+      );
+      opacity: 0.86;
       filter: var(--pw-ink-etch);
       margin: 0 0 24px;
     }
@@ -112,23 +182,25 @@
       padding-top: 0;
     }
     .specimen-rule {
-      height: 2px;
-      background: currentColor;
-      opacity: 0.65;
+      height: 1.6px;
+      background: linear-gradient(
+        90deg,
+        currentColor 0%,
+        color-mix(in srgb, currentColor 82%, transparent) 10%,
+        color-mix(in srgb, currentColor 92%, transparent) 58%,
+        color-mix(in srgb, currentColor 78%, transparent) 90%,
+        currentColor 100%
+      );
+      opacity: 0.88;
       filter: var(--pw-ink-letterpress);
       margin: 0 0 12px;
-    }
-    html[data-presswork-polarity="light"] .press-rule-double,
-    html[data-presswork-polarity="light"] .rule,
-    html[data-presswork-polarity="light"] .specimen-rule {
-      mix-blend-mode: multiply;
     }
     .kicker {
       font-family: 'JetBrains Mono', ui-monospace, monospace;
       font-size: 9.5px;
       letter-spacing: 0.12em;
       text-transform: uppercase;
-      opacity: 0.7;
+      opacity: 0.78;
       margin-bottom: 8px;
     }
     .specimen-title {
@@ -149,7 +221,8 @@
     }
     .stamp-badge {
       display: inline-block;
-      border: 1.8px solid #1C3F6E;
+      border: 2px solid #1C3F6E;
+      border-radius: 2.2px;
       color: #1C3F6E;
       padding: 4px 11px;
       font-family: 'JetBrains Mono', ui-monospace, monospace;
@@ -157,11 +230,13 @@
       letter-spacing: 0.13em;
       font-size: 11px;
       text-transform: uppercase;
-      transform: rotate(-1.2deg);
+      transform: rotate(-1.35deg);
+      -webkit-mask-image: linear-gradient(38deg, rgba(0,0,0,0.98) 0%, rgba(0,0,0,0.92) 45%, rgba(0,0,0,0.44) 84%, rgba(0,0,0,0.62) 100%);
+      mask-image: linear-gradient(38deg, rgba(0,0,0,0.98) 0%, rgba(0,0,0,0.92) 45%, rgba(0,0,0,0.44) 84%, rgba(0,0,0,0.62) 100%);
     }
     html[data-presswork-polarity="dark"] .stamp-badge {
-      border-color: #78A5DC;
-      color: #78A5DC;
+      border-color: #9EB5CE;
+      color: #9EB5CE;
     }
     .meta {
       font-family: 'EB Garamond', Georgia, serif;
@@ -175,7 +250,7 @@
       font-family: 'JetBrains Mono', ui-monospace, monospace;
       font-size: 9.5px;
       letter-spacing: 0.03em;
-      opacity: 0.68;
+      opacity: 0.74;
     }
   </style>
 </head>
@@ -205,70 +280,70 @@
     </div>
 
     <main class="sheet pw-scan-skew">
-      <div class="press-rule-double" style="transform: rotate(-0.09deg);" aria-hidden="true"></div>
+      <div class="press-rule-double" style="transform: rotate(-0.08deg);" aria-hidden="true"></div>
       <div class="header-meta pw-ink-body" style="transform: rotate(0.05deg);">
-        <span>SPECIMEN SHEET NO. 04 · @THEESFELD/PRESSWORK</span>
-        <span>NON-REPEATING FULL-SHEET PAPER · PAPER-COUPLED INK SHADERS</span>
+        <span>SPECIMEN SHEET NO. 05 · @THEESFELD/PRESSWORK</span>
+        <span>NON-REPEATING FULL-SHEET PAPER · LINOTYPE &amp; PAPER-COUPLED SHADERS</span>
       </div>
-      <h1 class="masthead" data-pw-movable="1.1" data-pw-ink="ink-bleed" data-pw-ink-type="carbon" data-pw-viscosity="0.34" data-pw-bleed="0.64" data-pw-pressure="0.92" data-pw-tooth="0.32" data-pw-distress="0.16" data-pw-roller="0.58"><em>Presswork</em> Type Specimen</h1>
-      <p class="lead pw-ink-body" style="transform: rotate(0.06deg);">
-        Pulled on a single continuous non-repeating sheet of 300gsm uncoated cotton rag with zero tiling and zero pixel-shifting displacement. Headlines, numerals, mineral pigments, printed brass rules, and body copy all carry the physical grain of the paper beneath them—with optional hand-set sort jitter and variable distress.
+      <h1 class="masthead" data-pw-movable="0.95" data-pw-ink="letterpress" data-pw-ink-type="carbon" data-pw-viscosity="0.72" data-pw-bleed="0.38" data-pw-pressure="0.95" data-pw-tooth="0.28" data-pw-distress="0.15" data-pw-roller="0.52"><em>Presswork</em> Type Specimen</h1>
+      <p class="lead pw-ink-body" data-pw-lines="1.0">
+        Pulled on a single continuous non-repeating sheet of uncoated cotton rag with zero tiling and zero pixel-shifting displacement. Headlines, numerals, mineral pigments, printed brass rules, and each cast line of body copy carry the physical grain of the paper beneath them—with optional hand-set sort jitter and variable distress.
       </p>
-      <hr class="rule" style="transform: rotate(0.08deg);" />
+      <hr class="rule" style="transform: rotate(0.07deg);" />
 
       <div class="grid">
         <section class="specimen">
-          <div class="specimen-rule" style="transform: rotate(-0.12deg);" aria-hidden="true"></div>
+          <div class="specimen-rule" style="transform: rotate(-0.11deg);" aria-hidden="true"></div>
           <div class="kicker pw-ink-body">01 · FRESH CARBON LETTERPRESS</div>
-          <div class="specimen-title" data-pw-movable="1.05" data-pw-ink="letterpress" data-pw-ink-type="carbon" data-pw-viscosity="0.86" data-pw-bleed="0.26" data-pw-pressure="0.95" data-pw-tooth="0.28" data-pw-distress="0.14">PLATEN IMPRESSION</div>
-          <p class="meta pw-ink-body">Freshly inked museum proof under heavy platen load: rich velvety carbon ink, subtle ink-squeeze perimeter bead, hand-set sort micro-bounce, and sunlit cotton rim.</p>
-          <span class="var-pill pw-ink-body">distress=0.14 · viscosity=0.86 · pressure=0.95</span>
+          <div class="specimen-title" data-pw-movable="0.95" data-pw-ink="letterpress" data-pw-ink-type="carbon" data-pw-viscosity="0.86" data-pw-bleed="0.22" data-pw-pressure="1.0" data-pw-tooth="0.26" data-pw-distress="0.14">PLATEN IMPRESSION</div>
+          <p class="meta pw-ink-body" data-pw-lines="1.0">Freshly inked museum proof under heavy platen load: rich velvety carbon ink, squeezed perimeter bead, hand-set sort bounce, and sunlit cotton impression rim.</p>
+          <span class="var-pill pw-ink-body">distress=0.14 · viscosity=0.86 · pressure=1.0</span>
         </section>
 
         <section class="specimen">
-          <div class="specimen-rule" style="transform: rotate(0.10deg);" aria-hidden="true"></div>
+          <div class="specimen-rule" style="transform: rotate(0.09deg);" aria-hidden="true"></div>
           <div class="kicker pw-ink-body">02 · LOW-VISCOSITY CAPILLARY BLEED</div>
-          <div class="specimen-title" data-pw-movable="1.15" data-pw-ink="ink-bleed" data-pw-ink-type="sepia" data-pw-viscosity="0.16" data-pw-bleed="0.86" data-pw-pressure="0.68" data-pw-tooth="0.30" data-pw-distress="0.20">WALNUT IRON GALL</div>
-          <p class="meta pw-ink-body">Fluid walnut iron-gall ink wicking softly into uncoated cotton capillaries with warm feathered absorption and zero digital pixel-shifting.</p>
-          <span class="var-pill pw-ink-body">inkType="sepia" · viscosity=0.16 · bleed=0.86</span>
+          <div class="specimen-title" data-pw-movable="0.95" data-pw-ink="ink-bleed" data-pw-ink-type="sepia" data-pw-viscosity="0.18" data-pw-bleed="0.82" data-pw-pressure="0.30" data-pw-tooth="0.30" data-pw-distress="0.20">WALNUT IRON GALL</div>
+          <p class="meta pw-ink-body" data-pw-lines="1.0">Fluid walnut iron-gall ink wicking anisotropically along uncoated cotton capillaries with warm feathered absorption and zero digital pixel-shifting.</p>
+          <span class="var-pill pw-ink-body">inkType="sepia" · viscosity=0.18 · bleed=0.82</span>
         </section>
 
         <section class="specimen">
           <div class="specimen-rule" style="transform: rotate(-0.08deg);" aria-hidden="true"></div>
           <div class="kicker pw-ink-body">03 · BAVARIAN STONE LITHOGRAPH</div>
-          <div class="specimen-serif" data-pw-movable="0.90" data-pw-ink="lithograph" data-pw-ink-type="carbon" data-pw-viscosity="0.58" data-pw-bleed="0.22" data-pw-pressure="0.0" data-pw-tooth="0.48" data-pw-distress="0.38">Edition № 042</div>
-          <p class="meta pw-ink-body">Planographic limestone tusche: flat stone (zero platen indentation) with calibrated limestone-and-paper grain dialed via variable distress.</p>
+          <div class="specimen-serif" data-pw-movable="0.85" data-pw-ink="lithograph" data-pw-ink-type="carbon" data-pw-viscosity="0.58" data-pw-bleed="0.20" data-pw-pressure="0.0" data-pw-tooth="0.52" data-pw-distress="0.38">Edition № 042</div>
+          <p class="meta pw-ink-body" data-pw-lines="1.0">Planographic limestone tusche: flat stone with zero platen indentation and crisp calcareous Solnhofen micro-grain dialed via variable distress.</p>
           <span class="var-pill pw-ink-body">pressure=0.0 · distress=0.38 · planographic</span>
         </section>
 
         <section class="specimen">
-          <div class="specimen-rule" style="transform: rotate(0.11deg);" aria-hidden="true"></div>
+          <div class="specimen-rule" style="transform: rotate(0.10deg);" aria-hidden="true"></div>
           <div class="kicker pw-ink-body">04 · MINERAL PIGMENT INKS</div>
           <div class="specimen-title">
-            <span data-pw-movable="1.0" data-pw-ink="colored-ink" data-pw-ink-type="prussian" data-pw-viscosity="0.44" data-pw-bleed="0.52" data-pw-pressure="0.74" data-pw-tooth="0.30" data-pw-distress="0.18">INDIGO</span>
-            <span data-pw-movable="1.0" data-pw-ink="colored-ink" data-pw-ink-type="vermilion" data-pw-viscosity="0.48" data-pw-bleed="0.48" data-pw-pressure="0.78" data-pw-tooth="0.30" data-pw-distress="0.18"> MADDER</span>
+            <span data-pw-movable="0.90" data-pw-ink="colored-ink" data-pw-ink-type="prussian" data-pw-viscosity="0.44" data-pw-bleed="0.46" data-pw-pressure="0.30" data-pw-tooth="0.30" data-pw-distress="0.18">INDIGO</span>
+            <span data-pw-movable="0.90" data-pw-ink="colored-ink" data-pw-ink-type="vermilion" data-pw-viscosity="0.48" data-pw-bleed="0.42" data-pw-pressure="0.30" data-pw-tooth="0.30" data-pw-distress="0.18"> MADDER</span>
           </div>
-          <p class="meta pw-ink-body">Translucent Prussian indigo and madder carmine oil pigments absorbing multiplicatively into paper fibers with natural edge density.</p>
+          <p class="meta pw-ink-body" data-pw-lines="1.0">Translucent Prussian indigo and madder carmine oil pigments absorbing into cotton fibers with natural edge density and paper-valley warmth.</p>
           <span class="var-pill pw-ink-body">inkType="prussian" / "vermilion" · distress=0.18</span>
         </section>
 
         <section class="specimen">
           <div class="specimen-rule" style="transform: rotate(-0.10deg);" aria-hidden="true"></div>
           <div class="kicker pw-ink-body">05 · DISTRESSED RELIEF WOODBLOCK</div>
-          <div class="specimen-title pw-ink-woodblock" data-pw-movable="1.25">END-GRAIN CUT</div>
-          <p class="meta pw-ink-body">Optional high-distress carved end-grain woodcut impression with anisotropic woodgrain tooth and dry hand-brayered breakup.</p>
-          <span class="var-pill pw-ink-body">distress=0.62 · woodgrain · movable=1.25</span>
+          <div class="specimen-title pw-ink-woodblock" data-pw-movable="1.15">END-GRAIN CUT</div>
+          <p class="meta pw-ink-body" data-pw-lines="1.0">Optional high-distress carved end-grain woodcut impression with deep black ridges, anisotropic woodgrain channels, and dry hand-brayered breakup.</p>
+          <span class="var-pill pw-ink-body">distress=0.62 · woodgrain · movable=1.15</span>
         </section>
 
         <section class="specimen">
           <div class="specimen-rule" style="transform: rotate(0.09deg);" aria-hidden="true"></div>
           <div class="kicker pw-ink-body">06 · RISOGRAPH &amp; ARCHIVE STAMP</div>
-          <div class="specimen-title pw-ink-risograph" data-pw-movable="1.0" style="font-size: 27px; margin-bottom: 10px;">DUAL DRUM</div>
+          <div class="specimen-title pw-ink-risograph" data-pw-movable="0.95" style="font-size: 27px; margin-bottom: 10px;">DUAL DRUM</div>
           <div><span class="stamp-badge pw-ink-stamp">ARCHIVE PROOF · 1894</span></div>
-          <p class="meta pw-ink-body">Subtractive multiply dual-drum registration paired with a porous hand-pressed ink stamp (distress=0.68).</p>
+          <p class="meta pw-ink-body" data-pw-lines="1.0">Dual-drum stencil registration with independent drum grain paired with a hand-pressed porous rubber archive stamp (distress=0.68).</p>
         </section>
       </div>
-      <div class="press-rule-double bottom" style="transform: rotate(0.08deg);" aria-hidden="true"></div>
+      <div class="press-rule-double bottom" style="transform: rotate(0.07deg);" aria-hidden="true"></div>
     </main>
   </div>
 

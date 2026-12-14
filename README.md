@@ -44,8 +44,9 @@
 | `bleed` | `0.0` (dry proof) .. `1.0` (heavy wet) | Organic capillary wicking into 1:1 cotton rag fibers |
 | `pressure` | `0.0` (flat litho) .. `1.0` (heavy platen) | Physical 3D indentation: inner cavity shadow + sunlit cotton ridge + compression dip |
 | `tooth` | `0.0` (hot-press) .. `1.0` (heavy stone) | Paper-valley contact coupling inside ink strokes |
-| `distress` | `0.0` (fresh museum proof) .. `1.0` (antique grunge) | Controls ink saturation vs dry-brayer breakup (default `~0.16` = rich freshly pulled proof) |
-| `movable` | `boolean` or `0.5`..`2.0` (`data-pw-movable`) | Hand-set lead sort baseline bounce (`±0.5px`), micro-tilt (`±0.45°`) & per-sort ink weight |
+| `distress` | `0.0` (fresh museum proof) .. `1.0` (antique grunge) | Controls ink saturation vs dry-brayer breakup (default `~0.15` = rich freshly pulled proof) |
+| `movable` | `boolean` or `0.5`..`2.0` (`data-pw-movable`) | Hand-set lead sort baseline bounce (`±0.4px`), micro-tilt (`±0.34°`) & per-sort ink weight |
+| `lines` | `boolean` or `0.5`..`2.0` (`data-pw-lines`) | Cast Linotype line-by-line paragraph variation: per-line slug tilt (`±0.09°`), quad drift (`±0.48px`), leading breathing & brayer ink wave (`0.89..1.00`) |
 | `rollerVariation` | `0.0` .. `1.0` | Authentic low-frequency uneven brayer / cylinder inking across lines of type |
 | `roughness` | `0.0` .. `1.0` | Fibrous capillary edge micro-absorption along cotton paper grain |
 
@@ -55,7 +56,7 @@
 
 ### Install
 ```bash
-npm install --allow-git=all github:theesfeld/presswork#v0.6.0
+npm install --allow-git=all github:theesfeld/presswork#v0.7.0
 ```
 
 ### React 18 / React 19 / Next.js App Router (`"use client"`)

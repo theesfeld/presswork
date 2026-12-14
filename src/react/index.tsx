@@ -248,6 +248,8 @@ export interface PressTextProps extends React.HTMLAttributes<HTMLElement> {
   distress?: number;
   /** Optional hand-set movable-type lead-sort micro-bounce & plumb tilt (true or 0.5..2.0 multiplier). */
   movable?: boolean | number;
+  /** Optional Linotype line-by-line paragraph slug tilt, quad drift & brayer ink wave (true or 0.5..2.0 multiplier). */
+  lines?: boolean | number;
   /** Uneven brayer / press-roller tonal variation across lines (0.0 .. 1.0). */
   rollerVariation?: number;
   /** Movable-type edge organic roughness (0.0 .. 1.0). */
@@ -259,7 +261,7 @@ export interface PressTextProps extends React.HTMLAttributes<HTMLElement> {
 /**
  * Wraps ANY heading, paragraph, body content block, or graphic in a physically-calibrated
  * mechanical printmaking ink shader with optional per-element `inkType`, `viscosity`,
- * `bleed`, `pressure`, `tooth`, `distress`, `movable`, `rollerVariation`, and `roughness` controls!
+ * `bleed`, `pressure`, `tooth`, `distress`, `movable`, `lines`, `rollerVariation`, and `roughness` controls!
  */
 export const PressText = forwardRef<HTMLElement, PressTextProps>(function PressText(
   {
@@ -272,6 +274,7 @@ export const PressText = forwardRef<HTMLElement, PressTextProps>(function PressT
     tooth,
     distress,
     movable,
+    lines,
     rollerVariation,
     roughness,
     seed,
@@ -322,12 +325,15 @@ export const PressText = forwardRef<HTMLElement, PressTextProps>(function PressT
 
   const movableAttr =
     movable === true ? "1" : typeof movable === "number" && movable > 0 ? String(movable) : undefined;
+  const linesAttr =
+    lines === true ? "1" : typeof lines === "number" && lines > 0 ? String(lines) : undefined;
 
   return React.createElement(
     as,
     {
       ...rest,
       ...(movableAttr ? { "data-pw-movable": movableAttr } : {}),
+      ...(linesAttr ? { "data-pw-lines": linesAttr } : {}),
       ref,
       style: mergedStyle,
       className: `${inkCls}${className ? ` ${className}` : ""}`.trim(),

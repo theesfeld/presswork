@@ -1,7 +1,7 @@
 import type { PaperStock, PaperStockRecipe, PaperTileResult, PressPolarity, SynthesizePaperOptions } from "./types.js";
 /**
  * Synthesizes ONE continuous, 100% NON-REPEATING full-viewport photographic archival paper sheet.
- * ZERO fake Perlin crinkling, ZERO cartoon hair strands, ZERO tiling!
+ * ZERO fake Perlin crinkling, ZERO cartoon hair strands, ZERO Photoshop radial vignettes, ZERO tiling!
  */
 export declare function synthesizeFullSheetPaper(options: SynthesizePaperOptions): PaperTileResult;
 /**
@@ -12,7 +12,7 @@ export declare function synthesizePaperTile(options: SynthesizePaperOptions): Pa
  * Synthesizes a 100% NON-REPEATING full-sheet 1:1 optical flatbed-scan paper-tooth veil.
  * Applied gently over ALL rendered content (`mix-blend-mode: multiply` light / `soft-light` dark)
  * so every border, rule, card, and letter sits physically IN the scanned paper surface!
- * ZERO cartoon hair strands!
+ * ZERO radial corner vignette!
  */
 export declare function synthesizeFullSheetScanOverprint(options: {
     polarity?: PressPolarity;

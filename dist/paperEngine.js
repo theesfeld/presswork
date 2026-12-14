@@ -53,20 +53,64 @@ function smoothFieldInPlace(src, tmp, w, h, passes) {
     }
 }
 /**
- * Synthesizes a TRUE 1:1 FULL-RESOLUTION photographic archival paper heightfield
- * modeled on Kajanto / Niskanen paper formation optics:
- * - ZERO giant puffy Perlin crinkles (archival 300gsm paper is FLAT at macro scale!)
- * - ZERO fake drawn cartoon hair worms!
- * - True 1:1 pixel-resolution velvety cotton-felt micro-tooth (1–4px scale) with
- *   real northwest raking micro-relief shading, subtle studio flatbed light falloff,
- *   optional crisp 1:1 brass-wire laid lines, woven bookcloth linen, and sparse
- *   microscopic natural cotton-hull / mineral pinpricks.
+ * Smooth low-frequency pulp formation cloudiness ("wildness" / flocculation at 60–140px scale).
+ * Generated on a coarse grid and bilinearly interpolated in O(N) — silky smooth, zero stucco!
+ */
+function buildPulpCloudField(w, h, seed) {
+    const step = 48;
+    const gw = Math.ceil(w / step) + 2;
+    const gh = Math.ceil(h / step) + 2;
+    const grid = new Float32Array(gw * gh);
+    const tmp = new Float32Array(gw * gh);
+    let s = (seed ^ 0x27d4eb2d) >>> 0;
+    if (s === 0)
+        s = 0x165667b1;
+    for (let i = 0; i < grid.length; i++) {
+        s ^= s << 13;
+        s ^= s >>> 17;
+        s ^= s << 5;
+        const u1 = (s >>> 0) / 4294967296;
+        s ^= s << 13;
+        s ^= s >>> 17;
+        s ^= s << 5;
+        const u2 = (s >>> 0) / 4294967296;
+        grid[i] = (u1 + u2) * 0.5 - 0.5;
+    }
+    smoothFieldInPlace(grid, tmp, gw, gh, 2);
+    const out = new Float32Array(w * h);
+    for (let y = 0; y < h; y++) {
+        const gy = y / step;
+        const y0 = gy | 0;
+        const fy = gy - y0;
+        const sy = fy * fy * (3 - 2 * fy);
+        const r0 = y0 * gw;
+        const r1 = (y0 + 1) * gw;
+        const row = y * w;
+        for (let x = 0; x < w; x++) {
+            const gx = x / step;
+            const x0 = gx | 0;
+            const fx = gx - x0;
+            const sx = fx * fx * (3 - 2 * fx);
+            const a = grid[r0 + x0] * (1 - sx) + grid[r0 + x0 + 1] * sx;
+            const b = grid[r1 + x0] * (1 - sx) + grid[r1 + x0 + 1] * sx;
+            out[row + x] = a * (1 - sy) + b * sy;
+        }
+    }
+    return out;
+}
+/**
+ * Synthesizes a TRUE 1:1 FULL-RESOLUTION museum flatbed-scan paper heightfield:
+ * - Cotton Rag: flat, velvety mould-made felt + soft 60–140px pulp formation cloudiness (ZERO drywall stucco!)
+ * - Laid Archival: unmistakable 3.2px horizontal brass wire ribs + 76px vertical chain lines w/ rib shadows
+ * - Aged Newsprint: smooth calendered 52gsm wood pulp + vertical Fourdrinier machine-direction grain
+ * - Darkroom Litho: velvety matte dyed black cotton (zero asphalt speckle!)
  */
 function buildPhotographicPaperField(w, h, recipe, seed) {
     const n = w * h;
     const micro = new Float32Array(n);
     const meso = new Float32Array(n);
     const tmp = new Float32Array(n);
+    const laidTone = new Float32Array(n);
     // Ultra-fast xorshift32 PRNG (deterministic per seed, zero repeating patterns!)
     let s = (seed ^ 0x9e3779b9) >>> 0;
     if (s === 0)
@@ -75,7 +119,6 @@ function buildPhotographicPaperField(w, h, recipe, seed) {
         s ^= s << 13;
         s ^= s >>> 17;
         s ^= s << 5;
-        // Approximate Gaussian via sum of two uniform draws (smoother than uniform white noise!)
         const u1 = (s >>> 0) / 4294967296;
         s ^= s << 13;
         s ^= s >>> 17;
@@ -85,33 +128,69 @@ function buildPhotographicPaperField(w, h, recipe, seed) {
         micro[i] = g;
         meso[i] = g;
     }
-    // Smooth meso cotton felt flocculation (2 passes for fine cotton rag; 4 passes for deeper cold-press dimples)
-    const mesoPasses = recipe.id === "cold-press" ? 4 : recipe.id === "aged-newsprint" ? 3 : 2;
+    // Stock-accurate flocculation smoothing
+    const isNews = recipe.id === "aged-newsprint";
+    const isLaid = recipe.id === "laid-archival";
+    const mesoPasses = recipe.id === "cold-press" ? 4 : isNews ? 1 : 2;
     smoothFieldInPlace(meso, tmp, w, h, mesoPasses);
-    // Combine 1:1 crisp dry-felt micro-nap + smooth velvety flocculation + stock geometry
+    // For aged newsprint: 6:1 vertical Fourdrinier machine-direction calendered streaks
+    if (isNews) {
+        for (let pass = 0; pass < 4; pass++) {
+            for (let y = 1; y < h - 1; y++) {
+                const rPrev = (y - 1) * w;
+                const rCurr = y * w;
+                const rNext = (y + 1) * w;
+                for (let x = 0; x < w; x++) {
+                    tmp[rCurr + x] = meso[rPrev + x] * 0.30 + meso[rCurr + x] * 0.40 + meso[rNext + x] * 0.30;
+                }
+            }
+            meso.set(tmp);
+        }
+    }
+    const cloud = buildPulpCloudField(w, h, seed + 19);
+    // Combine 1:1 dry-felt micro-nap + velvety flocculation + stock geometry
     const height = new Float32Array(n);
     const twoPi = Math.PI * 2;
-    const mesoGain = recipe.id === "cold-press" ? 2.15 : recipe.id === "aged-newsprint" ? 1.75 : 1.35;
-    const microGain = 0.42 + recipe.tooth * 0.34;
+    const mesoGain = recipe.id === "cold-press"
+        ? 1.85
+        : isNews
+            ? 0.62
+            : isLaid
+                ? 0.48
+                : 0.92;
+    const microGain = isNews ? 0.36 : isLaid ? 0.24 : 0.34 + recipe.tooth * 0.22;
     const hasLaid = recipe.laidWire > 0.001;
     const hasChain = recipe.laidChain > 0.001;
     const hasWeave = recipe.weave > 0.001;
     for (let y = 0; y < h; y++) {
         const row = y * w;
-        // Subtle organic pitch drift for laid wire lines (never mechanical/digital)
-        const wirePhase = hasLaid ? y * (twoPi / 3.85) + Math.sin(y * 0.017 + seed) * 0.35 : 0;
-        const wireVal = hasLaid ? Math.sin(wirePhase) * 0.075 * recipe.laidWire : 0;
+        // Authentic European laid wire ribs (~3.25px pitch with subtle organic hand-mould drift)
+        const wirePhase = hasLaid ? y * (twoPi / 3.25) + Math.sin(y * 0.015 + seed) * 0.28 : 0;
+        const wireSin = hasLaid ? Math.sin(wirePhase) : 0;
         const weftCos = hasWeave ? Math.cos(y * (twoPi / 4.2)) : 0;
         for (let x = 0; x < w; x++) {
             const i = row + x;
             let hv = 0.5 + meso[i] * mesoGain + micro[i] * microGain;
+            let lt = 0;
             if (hasLaid) {
-                hv += wireVal * (0.85 + 0.3 * Math.sin(x * 0.011 + y * 0.007));
+                const xMod = 0.84 + 0.32 * Math.sin(x * 0.009 + y * 0.005 + seed * 0.1);
+                const wSig = wireSin * xMod * recipe.laidWire;
+                hv += wSig * 0.145;
+                // Direct optical transmittance/wire-furrow luminance modulation (visible laid texture!)
+                lt += wSig * 0.036;
             }
             if (hasChain) {
-                // Subtle vertical chain impression every ~54px
-                const c = Math.max(0, Math.cos((x + Math.sin(y * 0.012) * 0.9) * (twoPi / 54)));
-                hv -= Math.pow(c, 28) * 0.14 * recipe.laidChain;
+                // Vertical chain lines every ~76px: crisp subtle bright wire center + soft ±5px wooden-rib shadow bands
+                const chainPos = ((x + Math.sin(y * 0.011 + seed) * 0.75) % 76 + 76) % 76;
+                const dist = Math.min(chainPos, 76 - chainPos);
+                if (dist < 11) {
+                    // Bright translucent 1.3px chain wire line
+                    const wireCenter = Math.exp(-(dist * dist) / 1.15);
+                    // Soft wooden-mould rib shadow band flanking the chain line (3–8px)
+                    const ribBand = Math.exp(-((dist - 4.2) * (dist - 4.2)) / 8.5);
+                    hv += (wireCenter * 0.16 - ribBand * 0.09) * recipe.laidChain;
+                    lt += (wireCenter * 0.044 - ribBand * 0.024) * recipe.laidChain;
+                }
             }
             if (hasWeave) {
                 const warpCos = Math.cos(x * (twoPi / 4.2));
@@ -119,13 +198,14 @@ function buildPhotographicPaperField(w, h, recipe, seed) {
                 hv += (warpCos * (0.5 + 0.4 * checker) + weftCos * (0.5 - 0.4 * checker)) * 0.14 * recipe.weave;
             }
             height[i] = hv;
+            laidTone[i] = lt;
         }
     }
-    return { height, micro };
+    return { height, micro, cloud, laidTone };
 }
 function encodeCanvas(canvas, output, hasAlpha = false) {
     let mime = hasAlpha ? "image/png" : "image/webp";
-    let dataUrl = canvas.toDataURL("image/webp", hasAlpha ? 0.88 : 0.91);
+    let dataUrl = canvas.toDataURL("image/webp", hasAlpha ? 0.88 : 0.92);
     if (dataUrl.startsWith("data:image/webp")) {
         mime = "image/webp";
     }
@@ -195,20 +275,27 @@ function synthesizeInternal(options, aperiodic) {
             revoke: () => { },
         };
     }
-    const { height: hf, micro } = buildPhotographicPaperField(width, heightPx, recipe, seed);
+    const { height: hf, micro, cloud, laidTone } = buildPhotographicPaperField(width, heightPx, recipe, seed);
     const img = ctx.createImageData(width, heightPx);
     const data = img.data;
-    // Calibrated subtle photographic paper relief (flat, dry, velvety archival sheet — NEVER fake crinkled!)
-    const slopeGain = (isDark ? 16 : 22) * recipe.relief * intensity;
-    const valleyGain = (isDark ? 12 : 16) * recipe.relief * intensity;
-    const microTintGain = (isDark ? 5 : 6.5) * intensity;
+    const isNews = recipe.id === "aged-newsprint";
+    const isLaid = recipe.id === "laid-archival";
+    const isCold = recipe.id === "cold-press";
+    // Museum 600dpi flatbed scan calibration:
+    // - Cotton Rag: velvety, flat (55% less drywall stucco than v0.6!)
+    // - Laid Archival: smooth mould-made wire/chain structure
+    // - Aged Newsprint: steel-calendered flat 52gsm wood pulp (75% less bump!)
+    // - Darkroom Litho: velvety matte soot-black cotton (~26% bump contrast, zero grey grit!)
+    const slopeGain = (isDark ? 4.8 : isNews ? 4.2 : isLaid ? 6.2 : isCold ? 14.5 : 9.4) * recipe.relief * intensity;
+    const valleyGain = (isDark ? 4.0 : isNews ? 3.4 : isLaid ? 4.8 : isCold ? 10.5 : 6.8) * recipe.relief * intensity;
+    const microTintGain = (isDark ? 2.4 : isNews ? 4.4 : isLaid ? 3.2 : 4.2) * intensity;
     const drCloud = cloudRgb[0] - baseRgb[0];
     const dgCloud = cloudRgb[1] - baseRgb[1];
     const dbCloud = cloudRgb[2] - baseRgb[2];
-    // Very gentle broad-sheet studio lighting & archival edge warmth (flatbed scanner optics)
-    const edgeWarmR = isDark ? -6 : -14;
-    const edgeWarmG = isDark ? -6 : -17;
-    const edgeWarmB = isDark ? -6 : -23;
+    // Organic acidic edge oxidation ONLY for aged wood-pulp newsprint (NEVER a circular Photoshop vignette!)
+    const newsOxR = -12;
+    const newsOxG = -18;
+    const newsOxB = -30;
     for (let y = 0; y < heightPx; y++) {
         const ym = y > 0 ? y - 1 : 0;
         const yp = y < heightPx - 1 ? y + 1 : heightPx - 1;
@@ -221,29 +308,33 @@ function synthesizeInternal(options, aperiodic) {
             const xp = x < width - 1 ? x + 1 : width - 1;
             const u = x / width;
             const i = row + x;
-            // Northwest studio micro-relief directional derivative
+            // Subtle flatbed scanner micro-relief (315deg top-left grazing light)
             const dx = hf[row + xm] - hf[row + xp];
             const dy = hf[rowM + x] - hf[rowP + x];
             const shade = (dx * 0.72 + dy * 0.69) * slopeGain;
             const ao = (hf[i] - 0.5) * valleyGain;
-            // Ultra-gentle, smooth single-sheet studio lighting (zero puffy Perlin clouds!)
+            // Flatbed scanner optical linearity (< 1.4% gentle linear lamp gradient — ZERO radial corner vignette!)
             let lightBias = 0;
-            let edgeFactor = 0;
+            let newsEdgeOx = 0;
             if (aperiodic) {
-                // Subtle northwest-to-southeast natural daylight falloff across the flat sheet
-                lightBias = ((0.42 - u) * 0.55 + (0.38 - v) * 0.45) * (isDark ? 5.5 : 8.5) * intensity;
-                // Very subtle warm archival margin falloff near physical paper edges
-                const ex = (u - 0.5) * 1.9;
-                const ey = (v - 0.5) * 1.9;
-                const r2 = ex * ex + ey * ey;
-                edgeFactor = r2 > 0.55 ? Math.min((r2 - 0.55) * (recipe.id === "aged-newsprint" ? 0.52 : 0.24), 0.75) * intensity : 0;
+                lightBias = ((0.45 - u) * 0.45 + (0.42 - v) * 0.55) * (isDark ? 1.8 : 3.4) * intensity;
+                if (isNews && !isDark) {
+                    // Non-uniform acidic edge oxidation perturbed by pulp cloudiness along physical outer margins
+                    const dEdge = Math.min(u, 1 - u, v, 1 - v);
+                    const perturbed = dEdge + cloud[i] * 0.085;
+                    if (perturbed < 0.13) {
+                        const t = (0.13 - perturbed) / 0.13;
+                        newsEdgeOx = t * t * 0.85 * intensity;
+                    }
+                }
             }
-            // Subtle warm/cool paper-pulp chromatic micro-variation
-            const pulpShift = clamp01(0.5 + (hf[i] - 0.5) * 1.6) * recipe.cloudStrength * 0.45 * intensity;
+            // Soft 60-140px pulp-formation flocculation cloudiness ("wildness") + laid wire transmittance
+            const formation = clamp01(0.5 + cloud[i] * 1.9 + (hf[i] - 0.5) * 0.45) * recipe.cloudStrength * 0.52 * intensity;
+            const lt = laidTone[i] * (isDark ? 55 : 235) * intensity;
             const m = micro[i] * microTintGain;
-            const r = baseRgb[0] + drCloud * pulpShift + shade + ao + lightBias + edgeWarmR * edgeFactor + m * 1.05;
-            const g = baseRgb[1] + dgCloud * pulpShift + shade * 0.98 + ao * 0.97 + lightBias + edgeWarmG * edgeFactor + m * 0.96;
-            const b = baseRgb[2] + dbCloud * pulpShift + shade * 0.94 + ao * 0.92 + lightBias * 0.9 + edgeWarmB * edgeFactor + m * 0.85;
+            const r = baseRgb[0] + drCloud * formation + shade + ao + lightBias + lt + newsOxR * newsEdgeOx + m * 1.03;
+            const g = baseRgb[1] + dgCloud * formation + shade * 0.98 + ao * 0.97 + lightBias + lt * 0.98 + newsOxG * newsEdgeOx + m * 0.98;
+            const b = baseRgb[2] + dbCloud * formation + shade * 0.94 + ao * 0.92 + lightBias * 0.92 + lt * 0.93 + newsOxB * newsEdgeOx + m * 0.90;
             const p = i << 2;
             data[p] = clampByte(r);
             data[p + 1] = clampByte(g);
@@ -251,31 +342,83 @@ function synthesizeInternal(options, aperiodic) {
             data[p + 3] = 255;
         }
     }
-    // Sparse, authentic microscopic mineral / cotton-hull pinpricks (ZERO cartoon hair worms!)
+    // Authentic stock-specific microscopic inclusions (lignin shives on newsprint; rare cotton-hull pinpricks on rag)
     let s = (seed ^ 0x51a7f3) >>> 0;
-    const speckCount = Math.round((recipe.id === "aged-newsprint" ? 260 : recipe.id === "cotton-rag" ? 75 : 55) * ((width * heightPx) / (1440 * 960)));
+    const rand = () => {
+        s ^= s << 13;
+        s ^= s >>> 17;
+        s ^= s << 5;
+        return (s >>> 0) / 4294967296;
+    };
+    const areaScale = (width * heightPx) / (1440 * 960);
+    const speckCount = Math.round((isNews ? 780 : recipe.id === "cotton-rag" ? 70 : isLaid ? 45 : 50) * areaScale);
     for (let k = 0; k < speckCount; k++) {
-        s ^= s << 13;
-        s ^= s >>> 17;
-        s ^= s << 5;
-        const sx = (s >>> 0) % width;
-        s ^= s << 13;
-        s ^= s >>> 17;
-        s ^= s << 5;
-        const sy = (s >>> 0) % heightPx;
-        s ^= s << 13;
-        s ^= s >>> 17;
-        s ^= s << 5;
-        const strength = 0.08 + ((s >>> 0) / 4294967296) * (recipe.id === "aged-newsprint" ? 0.24 : 0.14);
-        const p = (sy * width + sx) << 2;
-        const tr = isDark ? 65 : 112;
-        const tg = isDark ? 63 : 98;
-        const tb = isDark ? 60 : 76;
-        data[p] = clampByte(data[p] + (tr - data[p]) * strength);
-        data[p + 1] = clampByte(data[p + 1] + (tg - data[p + 1]) * strength);
-        data[p + 2] = clampByte(data[p + 2] + (tb - data[p + 2]) * strength);
+        const sx = (rand() * width) | 0;
+        const sy = (rand() * heightPx) | 0;
+        const strength = isNews ? 0.14 + rand() * 0.30 : 0.07 + rand() * 0.12;
+        const isWarmOchre = isNews && rand() > 0.45;
+        const tr = isDark ? 48 : isWarmOchre ? 148 : 96;
+        const tg = isDark ? 47 : isWarmOchre ? 114 : 82;
+        const tb = isDark ? 45 : isWarmOchre ? 66 : 62;
+        // Newsprint shives are 1–3px tiny splinters aligned with machine direction (vertical)
+        const len = isNews ? 1 + ((rand() * 2.6) | 0) : 1;
+        for (let dy = 0; dy < len; dy++) {
+            const yy = sy + dy;
+            if (yy >= heightPx)
+                break;
+            const p = (yy * width + sx) << 2;
+            const wStr = dy === 0 ? strength : strength * 0.65;
+            data[p] = clampByte(data[p] + (tr - data[p]) * wStr);
+            data[p + 1] = clampByte(data[p + 1] + (tg - data[p + 1]) * wStr);
+            data[p + 2] = clampByte(data[p + 2] + (tb - data[p + 2]) * wStr);
+        }
     }
     ctx.putImageData(img, 0, 0);
+    // Ultra-subtle microscopic cotton linter filaments (barely perceptible 0.6px translucent felt threads — NEVER dark worms!)
+    if (!isDark && (recipe.id === "cotton-rag" || isCold || isLaid)) {
+        const linterCount = Math.round((isCold ? 420 : isLaid ? 180 : 320) * areaScale);
+        ctx.save();
+        ctx.lineCap = "round";
+        for (let k = 0; k < linterCount; k++) {
+            const x0 = rand() * width;
+            const y0 = rand() * heightPx;
+            const angle = rand() * Math.PI * 2;
+            const len = 5 + rand() * 11;
+            const bend = (rand() - 0.5) * 4.5;
+            const x1 = x0 + Math.cos(angle) * len;
+            const y1 = y0 + Math.sin(angle) * len;
+            const cx = (x0 + x1) * 0.5 - Math.sin(angle) * bend;
+            const cy = (y0 + y1) * 0.5 + Math.cos(angle) * bend;
+            const bright = rand() > 0.45;
+            ctx.strokeStyle = bright
+                ? `rgba(255, 253, 248, ${(0.035 + rand() * 0.045) * intensity})`
+                : `rgba(148, 134, 112, ${(0.025 + rand() * 0.032) * intensity})`;
+            ctx.lineWidth = 0.55 + rand() * 0.35;
+            ctx.beginPath();
+            ctx.moveTo(x0, y0);
+            ctx.quadraticCurveTo(cx, cy, x1, y1);
+            ctx.stroke();
+        }
+        ctx.restore();
+    }
+    // Subtle archival foxing blooms on aged wood-pulp newsprint (3-5 irregular soft ochre stains at 3-5% opacity)
+    if (isNews && !isDark && aperiodic) {
+        ctx.save();
+        const bloomCount = 4;
+        for (let b = 0; b < bloomCount; b++) {
+            const bx = (0.08 + rand() * 0.84) * width;
+            const by = (0.08 + rand() * 0.84) * heightPx;
+            const br = 22 + rand() * 48;
+            const grad = ctx.createRadialGradient(bx, by, 1, bx, by, br);
+            grad.addColorStop(0, `rgba(154, 102, 46, ${(0.045 + rand() * 0.025) * intensity})`);
+            grad.addColorStop(1, "rgba(154, 102, 46, 0)");
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(bx, by, br, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        ctx.restore();
+    }
     const { url, isBlob } = encodeCanvas(outCanvas, output, false);
     outCanvas.width = 0;
     outCanvas.height = 0;
@@ -316,7 +459,7 @@ function synthesizeInternal(options, aperiodic) {
 }
 /**
  * Synthesizes ONE continuous, 100% NON-REPEATING full-viewport photographic archival paper sheet.
- * ZERO fake Perlin crinkling, ZERO cartoon hair strands, ZERO tiling!
+ * ZERO fake Perlin crinkling, ZERO cartoon hair strands, ZERO Photoshop radial vignettes, ZERO tiling!
  */
 export function synthesizeFullSheetPaper(options) {
     return synthesizeInternal(options, true);
@@ -331,7 +474,7 @@ export function synthesizePaperTile(options) {
  * Synthesizes a 100% NON-REPEATING full-sheet 1:1 optical flatbed-scan paper-tooth veil.
  * Applied gently over ALL rendered content (`mix-blend-mode: multiply` light / `soft-light` dark)
  * so every border, rule, card, and letter sits physically IN the scanned paper surface!
- * ZERO cartoon hair strands!
+ * ZERO radial corner vignette!
  */
 export function synthesizeFullSheetScanOverprint(options) {
     const polarity = options.polarity ?? "light";
@@ -350,7 +493,7 @@ export function synthesizeFullSheetScanOverprint(options) {
         return { url: "", revoke: () => { } };
     }
     const recipe = PAPER_STOCKS[stock] ?? PAPER_STOCKS["cotton-rag"];
-    const { height: hf, micro } = buildPhotographicPaperField(w, h, recipe, seed);
+    const { height: hf, micro, laidTone } = buildPhotographicPaperField(w, h, recipe, seed);
     const canvas = document.createElement("canvas");
     canvas.width = w;
     canvas.height = h;
@@ -359,32 +502,25 @@ export function synthesizeFullSheetScanOverprint(options) {
         return { url: "", revoke: () => { } };
     const img = ctx.createImageData(w, h);
     const d = img.data;
-    const alphaGain = (isDark ? 24 : 34) * intensity;
+    const alphaGain = (isDark ? 14 : 24) * intensity;
     for (let y = 0; y < h; y++) {
-        const v = y / h;
         const row = y * w;
         for (let x = 0; x < w; x++) {
-            const u = x / w;
             const i = row + x;
-            const tooth = (hf[i] - 0.5) * 1.4 + micro[i] * 0.7;
-            // Subtle scanner vignette at far sheet edges
-            const ex = (u - 0.5) * 1.9;
-            const ey = (v - 0.5) * 1.9;
-            const edge = Math.max(0, ex * ex + ey * ey - 0.65) * 18 * intensity;
+            const tooth = (hf[i] - 0.5) * 1.15 + micro[i] * 0.55 + laidTone[i] * 3.5;
             const p = i << 2;
             if (isDark) {
                 const bright = tooth > 0;
-                d[p] = bright ? 235 : 8;
-                d[p + 1] = bright ? 232 : 8;
-                d[p + 2] = bright ? 225 : 10;
-                d[p + 3] = clampByte(Math.abs(tooth) * alphaGain + edge);
+                d[p] = bright ? 215 : 10;
+                d[p + 1] = bright ? 212 : 10;
+                d[p + 2] = bright ? 206 : 12;
+                d[p + 3] = clampByte(Math.abs(tooth) * alphaGain);
             }
             else {
-                // Warm paper tooth & optical scatter — unifies dark inks into the physical sheet
-                d[p] = tooth < 0 ? 115 : 252;
-                d[p + 1] = tooth < 0 ? 102 : 248;
-                d[p + 2] = tooth < 0 ? 84 : 240;
-                d[p + 3] = clampByte(Math.abs(tooth) * alphaGain + edge);
+                d[p] = tooth < 0 ? 122 : 252;
+                d[p + 1] = tooth < 0 ? 110 : 248;
+                d[p + 2] = tooth < 0 ? 92 : 240;
+                d[p + 3] = clampByte(Math.abs(tooth) * alphaGain);
             }
         }
     }
@@ -438,7 +574,7 @@ export function synthesizePaperInkMap(options) {
     const cached = tileCache.get(cacheKey);
     if (cached)
         return cached.url;
-    const { height: hf, micro } = buildPhotographicPaperField(w, h, recipe, seed + 313);
+    const { height: hf, micro, laidTone } = buildPhotographicPaperField(w, h, recipe, seed + 313);
     const canvas = document.createElement("canvas");
     canvas.width = w;
     canvas.height = h;
@@ -447,14 +583,15 @@ export function synthesizePaperInkMap(options) {
         return "";
     const img = ctx.createImageData(w, h);
     const d = img.data;
-    const contrast = 2.4 + recipe.tooth * 1.4;
+    const contrast = 2.6 + recipe.tooth * 1.45;
     for (let i = 0; i < w * h; i++) {
-        // R: High-contrast 1:1 paper valley contact map (deep valleys drop cleanly toward 0 -> real paper breaks through ink!)
-        const contact = clamp01(0.56 + (hf[i] - 0.5) * contrast + micro[i] * 0.55);
-        // G: Capillary cotton-fiber micro-wicking field (smoothly varies 0.15..0.95 at 1-3px scale)
-        const cap = clamp01(0.52 + (hf[i] - 0.5) * 1.85 + micro[i] * 0.85);
-        // B: Sharp fine dry-ink cotton-peak salting (creates authentic tactile printed specks inside strokes)
-        const salt = clamp01(0.62 + (hf[i] - 0.5) * (contrast * 1.25) + micro[i] * 1.15);
+        const laidBias = laidTone[i] * 5.2;
+        // R: High-contrast 1:1 paper valley contact map (deep valleys & laid grooves drop cleanly -> paper shines through!)
+        const contact = clamp01(0.56 + (hf[i] - 0.5) * contrast + laidBias + micro[i] * 0.55);
+        // G: Capillary cotton-fiber micro-wicking field (anisotropic fiber channels at 1-3px scale)
+        const cap = clamp01(0.50 + (hf[i] - 0.5) * 2.15 + laidBias * 0.8 + micro[i] * 0.95);
+        // B: Sharp fine dry-ink cotton-peak / limestone-pore salting (crisp tactile specks inside strokes)
+        const salt = clamp01(0.60 + (hf[i] - 0.5) * (contrast * 1.35) + laidBias * 1.1 + micro[i] * 1.30);
         const p = i << 2;
         d[p] = clampByte(contact * 255);
         d[p + 1] = clampByte(cap * 255);

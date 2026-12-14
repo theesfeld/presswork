@@ -335,8 +335,8 @@ export const INK_SHADERS = {
         debossOffset: 0,
         viscosity: 0.44,
         rollerVariation: 0.50,
-        misoX: 1.25,
-        misoY: 0.85,
+        misoX: 1.70,
+        misoY: 1.05,
         overprintColor: "#A02C2D",
     },
     copperplate: {

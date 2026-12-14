@@ -46,6 +46,8 @@ export declare function buildAnalogInkFilterMarkup(filterId: string, params: {
     seed: number;
     paperMapUrl?: string;
     anisotropicWood?: boolean;
+    isLitho?: boolean;
+    isStamp?: boolean;
     misoX?: number;
     misoY?: number;
     overprintColor?: string;
@@ -54,7 +56,7 @@ export declare function buildAnalogInkFilterMarkup(filterId: string, params: {
 }): string;
 /**
  * Resolves high-level user-friendly printmaking variables (`effect`, `inkType`, `viscosity`,
- * `bleed`, `pressure`, `tooth`, `rollerVariation`, `roughness`) into concrete physical SVG filter parameters.
+ * `bleed`, `pressure`, `tooth`, `distress`, `rollerVariation`, `roughness`) into concrete physical SVG filter parameters.
  */
 export declare function resolveCustomInkParams(params: CustomInkParams, defaults: {
     polarity: PressPolarity;

@@ -154,6 +154,7 @@ test("6. SSR safety, React adapter exports, zero-repetition CSS & compileInk() m
   const distCss = fs.readFileSync(path.resolve(__dirname, "../dist/styles.css"), "utf8");
   assert.ok(distCss.includes("background-repeat: no-repeat;"));
   assert.ok(distCss.includes(".pw-ink-body"));
+  assert.ok(distCss.includes(".pw-line"));
   assert.ok(distCss.includes("@media (forced-colors: active)"));
   assert.ok(distCss.includes("@media print"));
 
