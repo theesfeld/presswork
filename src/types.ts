@@ -11,10 +11,11 @@ export type PaperStock =
   | "darkroom-litho"
   | "linen-binding";
 
-/** Built-in mechanical printmaking & ink-on-paper shader effects. */
+/** Built-in mechanical printmaking & viscosity-aware ink-on-paper shader effects. */
 export type InkEffect =
   | "letterpress"
   | "ink-bleed"
+  | "colored-ink"
   | "lithograph"
   | "woodblock"
   | "rubber-stamp"

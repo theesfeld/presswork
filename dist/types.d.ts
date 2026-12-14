@@ -3,8 +3,8 @@
  */
 /** Built-in archival paper stocks synthesized procedurally via WebGL2 / Canvas2D. */
 export type PaperStock = "cotton-rag" | "laid-archival" | "cold-press" | "newsprint-1923" | "darkroom-litho" | "linen-binding";
-/** Built-in mechanical printmaking & ink-on-paper shader effects. */
-export type InkEffect = "letterpress" | "ink-bleed" | "lithograph" | "woodblock" | "rubber-stamp" | "risograph" | "folio-etch" | "none";
+/** Built-in mechanical printmaking & viscosity-aware ink-on-paper shader effects. */
+export type InkEffect = "letterpress" | "ink-bleed" | "colored-ink" | "lithograph" | "woodblock" | "rubber-stamp" | "risograph" | "folio-etch" | "none";
 /** Polarity of the press substrate (controls deboss highlight/shadow & stone grain inversion). */
 export type PressPolarity = "light" | "dark";
 /** Physical parameters controlling procedural paper substrate synthesis. */

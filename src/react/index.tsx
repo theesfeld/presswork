@@ -189,6 +189,7 @@ export function usePresswork(): PressworkContextValue {
 const INK_CLASS: Record<InkEffect, string> = {
   letterpress: "pw-ink-letterpress",
   "ink-bleed": "pw-ink-bleed",
+  "colored-ink": "pw-ink-colored",
   lithograph: "pw-ink-lithograph",
   woodblock: "pw-ink-woodblock",
   "rubber-stamp": "pw-ink-stamp",
@@ -268,3 +269,8 @@ export const PressStamp = forwardRef<HTMLSpanElement, PressStampProps>(function 
     </span>
   );
 });
+
+/** Zero-interaction full-viewport paper-over-ink scan veil unifying all printed ink & rules with paper fibers. */
+export const PressScanOverprint: React.FC<{ className?: string }> = ({ className = "" }) => (
+  <div aria-hidden="true" className={`pw-scan-overprint${className ? ` ${className}` : ""}`.trim()} />
+);

@@ -27,7 +27,13 @@ export {
   periodicValueNoise2D,
 } from "./noise.js";
 export { FULLSCREEN_VERTEX_SHADER_GLSL300, PAPER_FRAGMENT_SHADER_GLSL300 } from "./glsl.js";
-export { clearPaperTileCache, getPaperStockRecipe, synthesizePaperTile } from "./paperEngine.js";
+export {
+  clearPaperTileCache,
+  getPaperStockRecipe,
+  synthesizeOverprintGrainTile,
+  synthesizePaperTile,
+  synthesizeSheetMacroOverlay,
+} from "./paperEngine.js";
 export {
   buildInkShaderDefsMarkup,
   getInkFilterUrl,

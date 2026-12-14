@@ -64,6 +64,7 @@ test("2. All 6 archival paper stocks and 7 ink shaders are defined with valid ph
   }
 
   assert.deepEqual(Object.keys(INK_SHADERS).sort(), [
+    "colored-ink",
     "folio-etch",
     "ink-bleed",
     "letterpress",
@@ -76,7 +77,7 @@ test("2. All 6 archival paper stocks and 7 ink shaders are defined with valid ph
   assert.equal(INK_SHADERS.lithograph.debossOffset, 0);
 });
 
-test("3. SVG filter shader plate emits all 7 physical ink filters with safe regions and prefix fallback", () => {
+test("3. SVG filter shader plate emits all 8 physical ink filters with safe regions and prefix fallback", () => {
   assert.equal(sanitizeFilterPrefix("!!!"), "pw");
   assert.equal(sanitizeFilterPrefix(""), "pw");
 
@@ -86,6 +87,7 @@ test("3. SVG filter shader plate emits all 7 physical ink filters with safe regi
   for (const id of [
     "cw-letterpress",
     "cw-ink-bleed",
+    "cw-colored-ink",
     "cw-lithograph",
     "cw-woodblock",
     "cw-rubber-stamp",

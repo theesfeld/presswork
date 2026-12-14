@@ -1,5 +1,5 @@
 import { getInkFilterUrl, sanitizeFilterPrefix, upsertInkShaderSvgPlate } from "./inkShaders.js";
-import { synthesizePaperTile } from "./paperEngine.js";
+import { synthesizeOverprintGrainTile, synthesizePaperTile, synthesizeSheetMacroOverlay, } from "./paperEngine.js";
 /** Reference count per mounted SVG shader plate ID for multi-instance & prefix-change safety. */
 const plateRefCounts = new Map();
 function acquirePlateRef(plateId) {
@@ -32,13 +32,32 @@ function defaultStockForPolarity(polarity, stock) {
     }
     return stock;
 }
+const ALL_BOUND_PROPS = [
+    "--pw-paper-bg",
+    "--pw-paper-surface",
+    "--pw-paper-spine",
+    "--pw-paper-sheet-macro",
+    "--pw-paper-grain-overlay",
+    "--pw-tile-size",
+    "--pw-surface-tile-size",
+    "--pw-spine-tile-size",
+    "--pw-grain-tile-size",
+    "--pw-ink-letterpress",
+    "--pw-ink-bleed",
+    "--pw-ink-colored",
+    "--pw-ink-lithograph",
+    "--pw-ink-woodblock",
+    "--pw-ink-stamp",
+    "--pw-ink-risograph",
+    "--pw-ink-etch",
+];
 /**
  * Framework-agnostic DOM controller for `@theesfeld/presswork`.
  *
- * Synthesizes seamless GPU/Canvas2D procedural paper tiles (preferring 50-byte Blob URLs over
- * megabyte inline base64), ref-counts the zero-footprint SVG printmaking shader plate, and binds
- * CSS custom properties (`--pw-paper-bg`, `--pw-paper-surface`, `--pw-paper-spine`, `--pw-ink-*`)
- * onto `target` (`<html>` by default).
+ * Synthesizes a 3-layer non-repeating archival paper substrate (single-sheet macro scan +
+ * co-prime 523px overprint fiber grain + 349px WebGL2/Canvas2D felt relief — LCM > 170,000px =
+ * ZERO visual repetition), ref-counts the zero-footprint SVG printmaking shader plate, and binds
+ * CSS custom properties onto `target` (`<html>` by default).
  */
 export function mountPresswork(initial = {}) {
     const target = initial.target ?? (typeof document !== "undefined" ? document.documentElement : null);
@@ -78,8 +97,11 @@ export function mountPresswork(initial = {}) {
             target.style.removeProperty("--pw-paper-bg");
             target.style.removeProperty("--pw-paper-surface");
             target.style.removeProperty("--pw-paper-spine");
+            target.style.removeProperty("--pw-paper-sheet-macro");
+            target.style.removeProperty("--pw-paper-grain-overlay");
             target.style.setProperty("--pw-ink-letterpress", "none");
             target.style.setProperty("--pw-ink-bleed", "none");
+            target.style.setProperty("--pw-ink-colored", "none");
             target.style.setProperty("--pw-ink-lithograph", "none");
             target.style.setProperty("--pw-ink-woodblock", "none");
             target.style.setProperty("--pw-ink-stamp", "none");
@@ -102,15 +124,16 @@ export function mountPresswork(initial = {}) {
             polarity: config.polarity,
             seed: config.seed,
         });
-        // 2. Bind CSS custom properties for ink shaders
+        // 2. Bind CSS custom properties for all 8 viscosity-aware ink shaders
         target.style.setProperty("--pw-ink-letterpress", getInkFilterUrl("letterpress", prefix));
         target.style.setProperty("--pw-ink-bleed", getInkFilterUrl("ink-bleed", prefix));
+        target.style.setProperty("--pw-ink-colored", getInkFilterUrl("colored-ink", prefix));
         target.style.setProperty("--pw-ink-lithograph", getInkFilterUrl("lithograph", prefix));
         target.style.setProperty("--pw-ink-woodblock", getInkFilterUrl("woodblock", prefix));
         target.style.setProperty("--pw-ink-stamp", getInkFilterUrl("rubber-stamp", prefix));
         target.style.setProperty("--pw-ink-risograph", getInkFilterUrl("risograph", prefix));
         target.style.setProperty("--pw-ink-etch", getInkFilterUrl("folio-etch", prefix));
-        // 3. Synthesize & bind cached procedural seamless paper substrates
+        // 3. Synthesize & bind 3-layer non-repeating archival paper substrate
         const bgTile = synthesizePaperTile({
             stock: effectiveBgStock,
             size: config.tileSize,
@@ -126,7 +149,7 @@ export function mountPresswork(initial = {}) {
             seed: config.seed + 37,
             baseColor: config.surfaceColor ?? (config.polarity === "dark" ? "#1D1B18" : "#F5F1E6"),
             polarity: config.polarity,
-            intensity: config.paperIntensity * 0.82,
+            intensity: config.paperIntensity * 0.85,
             output: preferredOutput,
         });
         const spineTile = synthesizePaperTile({
@@ -136,6 +159,20 @@ export function mountPresswork(initial = {}) {
             baseColor: config.spineColor ?? (config.polarity === "dark" ? "#181614" : "#DFD7C8"),
             polarity: config.polarity,
             intensity: config.paperIntensity * 0.95,
+            output: preferredOutput,
+        });
+        const macroSheet = synthesizeSheetMacroOverlay({
+            stock: effectiveBgStock,
+            polarity: config.polarity,
+            seed: config.seed,
+            intensity: config.paperIntensity,
+            output: preferredOutput,
+        });
+        const overprintGrain = synthesizeOverprintGrainTile({
+            stock: effectiveBgStock,
+            polarity: config.polarity,
+            seed: config.seed,
+            intensity: config.paperIntensity,
             output: preferredOutput,
         });
         if (bgTile.url) {
@@ -149,6 +186,13 @@ export function mountPresswork(initial = {}) {
         if (spineTile.url) {
             target.style.setProperty("--pw-paper-spine", `url("${spineTile.url}")`);
             target.style.setProperty("--pw-spine-tile-size", `${spineTile.tileCssSize}px`);
+        }
+        if (macroSheet.url) {
+            target.style.setProperty("--pw-paper-sheet-macro", `url("${macroSheet.url}")`);
+        }
+        if (overprintGrain.url) {
+            target.style.setProperty("--pw-paper-grain-overlay", `url("${overprintGrain.url}")`);
+            target.style.setProperty("--pw-grain-tile-size", `${overprintGrain.tileCssSize}px`);
         }
     };
     apply();
@@ -182,21 +226,7 @@ export function mountPresswork(initial = {}) {
                 delete target.dataset.presswork;
                 delete target.dataset.pressworkStock;
                 delete target.dataset.pressworkPolarity;
-                for (const prop of [
-                    "--pw-paper-bg",
-                    "--pw-paper-surface",
-                    "--pw-paper-spine",
-                    "--pw-tile-size",
-                    "--pw-surface-tile-size",
-                    "--pw-spine-tile-size",
-                    "--pw-ink-letterpress",
-                    "--pw-ink-bleed",
-                    "--pw-ink-lithograph",
-                    "--pw-ink-woodblock",
-                    "--pw-ink-stamp",
-                    "--pw-ink-risograph",
-                    "--pw-ink-etch",
-                ]) {
+                for (const prop of ALL_BOUND_PROPS) {
                     target.style.removeProperty(prop);
                 }
             }

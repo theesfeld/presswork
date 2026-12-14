@@ -6,10 +6,7 @@ import type { InkEffect, InkShaderRecipe, PaperStock, PaperStockRecipe } from ".
  */
 export declare const PAPER_STOCKS: Record<PaperStock, PaperStockRecipe>;
 /**
- * Physically-calibrated mechanical printmaking ink shader recipes.
- * Displacements are tuned to sub-pixel / low-pixel ranges so monumental display
- * typography stays crisp while breaking sterile digital Bezier outlines into
- * organic ink-on-cotton impressions.
+ * Physically-calibrated mechanical printmaking ink shader recipes across ink viscosities.
  */
 export declare const INK_SHADERS: Record<Exclude<InkEffect, "none">, InkShaderRecipe>;
 /** Parse `#RGB` or `#RRGGBB` into `[r, g, b]` (0..255). Returns `null` if invalid. */

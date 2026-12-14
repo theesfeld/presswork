@@ -30,6 +30,7 @@ export function buildInkShaderDefsMarkup(options = {}) {
     const seed = Math.abs(Math.round(options.seed ?? 1923)) % 9999;
     const lp = INK_SHADERS.letterpress;
     const ib = INK_SHADERS["ink-bleed"];
+    const ci = INK_SHADERS["colored-ink"];
     const li = INK_SHADERS.lithograph;
     const wb = INK_SHADERS.woodblock;
     const rs = INK_SHADERS["rubber-stamp"];
@@ -46,6 +47,8 @@ export function buildInkShaderDefsMarkup(options = {}) {
     const lpToothIntercept = fmt(1.0 - (0.34 + lp.toothStrength * 1.15 * k));
     const ibToothSlope = fmt(1.7 + ib.toothStrength * 2.1 * k);
     const ibToothIntercept = fmt(1.0 - (0.36 + ib.toothStrength * 1.1 * k));
+    const ciToothSlope = fmt(2.0 + ci.toothStrength * 3.4 * k);
+    const ciToothIntercept = fmt(1.0 - (0.50 + ci.toothStrength * 1.65 * k));
     const liToothSlope = fmt(2.4 + li.toothStrength * 4.4 * k);
     const liToothIntercept = fmt(1.0 - (0.68 + li.toothStrength * 2.15 * k));
     const wbToothSlope = fmt(2.8 + wb.toothStrength * 4.8 * k);
@@ -56,11 +59,13 @@ export function buildInkShaderDefsMarkup(options = {}) {
     const riToothIntercept = fmt(1.0 - (0.62 + ri.toothStrength * 1.75 * k));
     const feToothSlope = fmt(1.4 + fe.toothStrength * 2.4 * k);
     const feToothIntercept = fmt(1.0 - (0.30 + fe.toothStrength * 1.0 * k));
+    // Subtle uneven mechanical brayer / inking-roller variation across words (0.88..1.00 alpha)
+    const rollerSlope = fmt(0.26 * k);
+    const rollerIntercept = fmt(1.0 - 0.14 * k);
     return `
   <defs>
-    <!-- 1. LETTERPRESS PLATEN IMPRESSION (True inner top-left deboss + ink-squeeze edge bead + lower-right cotton rim) -->
+    <!-- 1. LETTERPRESS PLATEN IMPRESSION (Heavy carbon ink: inner deboss + squeeze bead + uneven brayer density + cotton rim) -->
     <filter id="${prefix}-letterpress" x="-8%" y="-20%" width="116%" height="140%" color-interpolation-filters="sRGB">
-      <!-- Micro cellulose fiber edge wicking -->
       <feTurbulence type="fractalNoise" baseFrequency="${fmt(lp.edgeFreq)}" numOctaves="3" seed="${seed}" result="lpFiberNoise" />
       <feDisplacementMap in="SourceGraphic" in2="lpFiberNoise" scale="${fmt(lp.edgeScale * k)}" xChannelSelector="R" yChannelSelector="G" result="lpWicked" />
 
@@ -75,13 +80,20 @@ export function buildInkShaderDefsMarkup(options = {}) {
       </feComponentTransfer>
       <feComposite in="lpCore" in2="lpToothMask" operator="in" result="lpTexturedCore" />
 
-      <!-- Recombine textured core + dense squeezed perimeter ink bead -->
-      <feMerge result="lpPressedInk">
+      <!-- Subtle low-frequency uneven brayer / press-roller ink density across the headline -->
+      <feTurbulence type="fractalNoise" baseFrequency="0.015 0.045" numOctaves="2" seed="${seed + 13}" result="lpRollerRaw" />
+      <feColorMatrix in="lpRollerRaw" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0.34 0.33 0.33 0 0" result="lpRollerAlpha" />
+      <feComponentTransfer in="lpRollerAlpha" result="lpRollerMask">
+        <feFuncA type="linear" slope="${rollerSlope}" intercept="${rollerIntercept}" />
+      </feComponentTransfer>
+
+      <feMerge result="lpCombinedInk">
         <feMergeNode in="lpTexturedCore" />
         <feMergeNode in="lpEdgeBead" />
       </feMerge>
+      <feComposite in="lpCombinedInk" in2="lpRollerMask" operator="in" result="lpPressedInk" />
 
-      <!-- True top-left INNER deboss shadow clipped strictly inside pressed glyph (zero outward smudge on colored inks) -->
+      <!-- True top-left INNER deboss shadow clipped strictly inside pressed glyph -->
       <feFlood flood-color="${innerBiteColor}" flood-opacity="${innerBiteOpacity}" result="lpInnerFlood" />
       <feComposite in="lpInnerFlood" in2="lpWicked" operator="out" result="lpOutsideMask" />
       <feOffset in="lpOutsideMask" dx="${fmt(0.25 * k)}" dy="${fmt(0.55 * k)}" result="lpOutsideShift" />
@@ -107,27 +119,42 @@ export function buildInkShaderDefsMarkup(options = {}) {
       </feMerge>
     </filter>
 
-    <!-- 2. CAPILLARY INK BLEED (Continuous sub-pixel rag-fiber feathering + crisp pressed core + sunlit rim) -->
+    <!-- 2. CAPILLARY INK BLEED (Low-viscosity wet ink wicking into rag fibers + uneven roller pressure + cotton rim) -->
     <filter id="${prefix}-ink-bleed" x="-8%" y="-20%" width="116%" height="140%" color-interpolation-filters="sRGB">
       <feTurbulence type="fractalNoise" baseFrequency="${fmt(ib.edgeFreq)}" numOctaves="4" seed="${seed + 19}" result="ibNoise" />
 
-      <!-- Continuous sub-pixel capillary spread (avoids integer Morphology snapping across 1x/Retina displays) -->
-      <feGaussianBlur in="SourceGraphic" stdDeviation="${fmt(0.45 * k)}" result="ibSoftSpread" />
+      <!-- Continuous sub-pixel capillary fiber feathering -->
+      <feGaussianBlur in="SourceGraphic" stdDeviation="${fmt(0.48 * k)}" result="ibSoftSpread" />
       <feDisplacementMap in="ibSoftSpread" in2="ibNoise" scale="${fmt(ib.edgeScale * k)}" xChannelSelector="R" yChannelSelector="G" result="ibFeatherWarp" />
       <feGaussianBlur in="ibFeatherWarp" stdDeviation="${fmt(ib.bleedStdDev * 0.72 * k)}" result="ibFeatherBlur" />
       <feComponentTransfer in="ibFeatherBlur" result="ibBleedHalo">
-        <feFuncA type="linear" slope="${fmt(ib.bleedOpacity * 1.12 * k)}" intercept="0" />
+        <feFuncA type="linear" slope="${fmt(ib.bleedOpacity * 1.15 * k)}" intercept="0" />
       </feComponentTransfer>
 
-      <!-- Crisp pressed ink core with organic rag-edge wicking -->
-      <feDisplacementMap in="SourceGraphic" in2="ibNoise" scale="${fmt(0.92 * k)}" xChannelSelector="R" yChannelSelector="G" result="ibCore" />
+      <!-- Crisp pressed ink core with organic rag-edge wicking & ink-squeeze bead -->
+      <feDisplacementMap in="SourceGraphic" in2="ibNoise" scale="${fmt(0.95 * k)}" xChannelSelector="R" yChannelSelector="G" result="ibCore" />
+      <feMorphology in="ibCore" operator="erode" radius="0.55" result="ibInner" />
+      <feComposite in="ibCore" in2="ibInner" operator="out" result="ibPerimeterBead" />
 
       <feTurbulence type="fractalNoise" baseFrequency="${fmt(ib.toothFreq)}" numOctaves="2" seed="${seed + 29}" result="ibToothRaw" />
       <feColorMatrix in="ibToothRaw" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0.34 0.33 0.33 0 0" result="ibToothAlpha" />
       <feComponentTransfer in="ibToothAlpha" result="ibToothMask">
         <feFuncA type="linear" slope="${ibToothSlope}" intercept="${ibToothIntercept}" />
       </feComponentTransfer>
-      <feComposite in="ibCore" in2="ibToothMask" operator="in" result="ibCoreTextured" />
+      <feComposite in="ibInner" in2="ibToothMask" operator="in" result="ibInnerTextured" />
+
+      <!-- Uneven brayer density across monumental headline -->
+      <feTurbulence type="fractalNoise" baseFrequency="0.014 0.042" numOctaves="2" seed="${seed + 33}" result="ibRollerRaw" />
+      <feColorMatrix in="ibRollerRaw" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0.34 0.33 0.33 0 0" result="ibRollerAlpha" />
+      <feComponentTransfer in="ibRollerAlpha" result="ibRollerMask">
+        <feFuncA type="linear" slope="${rollerSlope}" intercept="${rollerIntercept}" />
+      </feComponentTransfer>
+
+      <feMerge result="ibCombinedCore">
+        <feMergeNode in="ibInnerTextured" />
+        <feMergeNode in="ibPerimeterBead" />
+      </feMerge>
+      <feComposite in="ibCombinedCore" in2="ibRollerMask" operator="in" result="ibCoreTextured" />
 
       <!-- Lower-right cotton platen rim -->
       <feOffset in="ibCore" dx="${fmt(0.2 * k)}" dy="${fmt(ib.debossOffset * k)}" result="ibRimShift" />
@@ -138,6 +165,41 @@ export function buildInkShaderDefsMarkup(options = {}) {
         <feMergeNode in="ibRim" />
         <feMergeNode in="ibBleedHalo" />
         <feMergeNode in="ibCoreTextured" />
+      </feMerge>
+    </filter>
+
+    <!-- 2b. MINERAL PIGMENT COLORED INK (Vermilion / Prussian / Ochre: translucent tooth + oily edge bead + zero black fringe) -->
+    <filter id="${prefix}-colored-ink" x="-8%" y="-20%" width="116%" height="140%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="${fmt(ci.edgeFreq)}" numOctaves="3" seed="${seed + 37}" result="ciNoise" />
+      <feDisplacementMap in="SourceGraphic" in2="ciNoise" scale="${fmt(ci.edgeScale * k)}" xChannelSelector="R" yChannelSelector="G" result="ciWicked" />
+
+      <!-- Translucent mineral pigment shows cotton paper grain slightly more visibly than dense carbon black -->
+      <feMorphology in="ciWicked" operator="erode" radius="0.55" result="ciCore" />
+      <feComposite in="ciWicked" in2="ciCore" operator="out" result="ciBead" />
+
+      <feTurbulence type="fractalNoise" baseFrequency="${fmt(ci.toothFreq)}" numOctaves="2" seed="${seed + 43}" result="ciToothRaw" />
+      <feColorMatrix in="ciToothRaw" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0.34 0.33 0.33 0 0" result="ciToothAlpha" />
+      <feComponentTransfer in="ciToothAlpha" result="ciToothMask">
+        <feFuncA type="linear" slope="${ciToothSlope}" intercept="${ciToothIntercept}" />
+      </feComponentTransfer>
+      <feComposite in="ciCore" in2="ciToothMask" operator="in" result="ciPigmentCore" />
+
+      <!-- Delicate pigment bleed halo -->
+      <feGaussianBlur in="ciWicked" stdDeviation="${fmt(ci.bleedStdDev * k)}" result="ciHaloRaw" />
+      <feComponentTransfer in="ciHaloRaw" result="ciHalo">
+        <feFuncA type="linear" slope="${fmt(ci.bleedOpacity * k)}" intercept="0" />
+      </feComponentTransfer>
+
+      <!-- Cotton platen rim -->
+      <feOffset in="ciWicked" dx="${fmt(0.18 * k)}" dy="${fmt(ci.debossOffset * k)}" result="ciRimShift" />
+      <feFlood flood-color="${rimHighlightColor}" flood-opacity="${fmt((isDark ? 0.3 : 0.74) * k)}" result="ciRimFlood" />
+      <feComposite in="ciRimFlood" in2="ciRimShift" operator="in" result="ciRim" />
+
+      <feMerge>
+        <feMergeNode in="ciRim" />
+        <feMergeNode in="ciHalo" />
+        <feMergeNode in="ciPigmentCore" />
+        <feMergeNode in="ciBead" />
       </feMerge>
     </filter>
 

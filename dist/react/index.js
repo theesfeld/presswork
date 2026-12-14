@@ -141,6 +141,7 @@ export function usePresswork() {
 const INK_CLASS = {
     letterpress: "pw-ink-letterpress",
     "ink-bleed": "pw-ink-bleed",
+    "colored-ink": "pw-ink-colored",
     lithograph: "pw-ink-lithograph",
     woodblock: "pw-ink-woodblock",
     "rubber-stamp": "pw-ink-stamp",
@@ -176,4 +177,6 @@ export const PressSurface = forwardRef(function PressSurface({ layer = "surface"
 export const PressStamp = forwardRef(function PressStamp({ effect = "rubber-stamp", className = "", children, ...rest }, ref) {
     return (_jsx("span", { ref: ref, className: `${INK_CLASS[effect]}${className ? ` ${className}` : ""}`.trim(), ...rest, children: children }));
 });
+/** Zero-interaction full-viewport paper-over-ink scan veil unifying all printed ink & rules with paper fibers. */
+export const PressScanOverprint = ({ className = "" }) => (_jsx("div", { "aria-hidden": "true", className: `pw-scan-overprint${className ? ` ${className}` : ""}`.trim() }));
 //# sourceMappingURL=index.js.map

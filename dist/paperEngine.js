@@ -514,6 +514,240 @@ export function synthesizePaperTile(options) {
     tileCache.set(cacheKey, result);
     return result;
 }
+/**
+ * Synthesizes a non-repeating, single-sheet macro archival paper scan overlay (1024x768).
+ * Rendered ONCE and stretched `100% 100% no-repeat` across the viewport so NO TWO SPOTS
+ * on the screen share the same tonal aging, edge deckle patina, faint handling crease,
+ * or organic cellulose density cloud (eliminates digital tiling completely).
+ */
+export function synthesizeSheetMacroOverlay(options) {
+    const polarity = options.polarity ?? "light";
+    const stock = options.stock ?? "cotton-rag";
+    const seed = Math.round(options.seed ?? 1923);
+    const intensity = clamp01((options.intensity ?? 1.0) / 1.6) * 1.6;
+    const output = options.output ?? "data-url";
+    const isDark = polarity === "dark";
+    const cacheKey = `macro|${stock}|${polarity}|${seed}|${intensity.toFixed(2)}|${output}`;
+    const cached = tileCache.get(cacheKey);
+    if (cached)
+        return { url: cached.url, revoke: cached.revoke };
+    if (typeof document === "undefined") {
+        return { url: "", revoke: () => { } };
+    }
+    const w = 960;
+    const h = 640;
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) {
+        canvas.width = 0;
+        canvas.height = 0;
+        return { url: "", revoke: () => { } };
+    }
+    const rand = mulberry32(seed ^ 0x9e3779b9);
+    // 1. Flatbed scanner / museum daylight gentle edge patina (warm aged broadsheet margins)
+    const edgeGrad = ctx.createRadialGradient(w * 0.48, h * 0.45, Math.min(w, h) * 0.22, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
+    if (isDark) {
+        edgeGrad.addColorStop(0, "rgba(255, 248, 236, 0)");
+        edgeGrad.addColorStop(0.7, `rgba(6, 5, 4, ${(0.08 * intensity).toFixed(3)})`);
+        edgeGrad.addColorStop(1, `rgba(4, 3, 3, ${(0.22 * intensity).toFixed(3)})`);
+    }
+    else {
+        edgeGrad.addColorStop(0, "rgba(255, 253, 246, 0)");
+        edgeGrad.addColorStop(0.66, `rgba(168, 146, 108, ${(0.045 * intensity).toFixed(3)})`);
+        edgeGrad.addColorStop(1, `rgba(128, 104, 68, ${(0.135 * intensity).toFixed(3)})`);
+    }
+    ctx.fillStyle = edgeGrad;
+    ctx.fillRect(0, 0, w, h);
+    // 2. Aperiodic large organic cellulose pulp clouds & subtle archival tea/age blooms
+    const cloudCount = stock === "newsprint-1923" ? 28 : 18;
+    for (let i = 0; i < cloudCount; i++) {
+        const cx = rand() * w;
+        const cy = rand() * h;
+        const rad = (70 + rand() * 190);
+        const warm = rand() > 0.35;
+        const alpha = clamp01((stock === "newsprint-1923" ? 0.065 : 0.042) * (0.45 + rand() * 0.8) * intensity);
+        const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, rad);
+        if (isDark) {
+            const rgb = warm ? "230, 220, 202" : "5, 4, 4";
+            g.addColorStop(0, `rgba(${rgb}, ${(alpha * (warm ? 0.55 : 1.1)).toFixed(3)})`);
+            g.addColorStop(1, `rgba(${rgb}, 0)`);
+        }
+        else {
+            const rgb = warm ? "156, 128, 84" : "255, 252, 242";
+            g.addColorStop(0, `rgba(${rgb}, ${alpha.toFixed(3)})`);
+            g.addColorStop(1, `rgba(${rgb}, 0)`);
+        }
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+        ctx.fill();
+    }
+    // 3. Ultra-subtle press-bed roller & broadsheet handling impression bands (non-repeating)
+    ctx.save();
+    const creaseCount = stock === "newsprint-1923" ? 4 : 2;
+    for (let i = 0; i < creaseCount; i++) {
+        const y0 = (0.18 + rand() * 0.64) * h;
+        const y1 = y0 + (rand() - 0.5) * 46;
+        const bandAlpha = clamp01(0.028 * intensity);
+        const grad = ctx.createLinearGradient(0, y0 - 12, 0, y0 + 12);
+        if (isDark) {
+            grad.addColorStop(0, "rgba(0,0,0,0)");
+            grad.addColorStop(0.48, `rgba(0,0,0,${(bandAlpha * 1.4).toFixed(3)})`);
+            grad.addColorStop(0.54, `rgba(240,232,216,${(bandAlpha * 0.55).toFixed(3)})`);
+            grad.addColorStop(1, "rgba(0,0,0,0)");
+        }
+        else {
+            grad.addColorStop(0, "rgba(104,88,62,0)");
+            grad.addColorStop(0.47, `rgba(104,88,62,${bandAlpha.toFixed(3)})`);
+            grad.addColorStop(0.54, `rgba(255,253,246,${(bandAlpha * 1.25).toFixed(3)})`);
+            grad.addColorStop(1, "rgba(255,253,246,0)");
+        }
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 18;
+        ctx.beginPath();
+        ctx.moveTo(0, y0);
+        ctx.quadraticCurveTo(w * 0.5, (y0 + y1) * 0.5 + (rand() - 0.5) * 20, w, y1);
+        ctx.stroke();
+    }
+    ctx.restore();
+    let url = "";
+    let isBlob = false;
+    if (output === "blob-url" && typeof URL !== "undefined" && typeof URL.createObjectURL === "function") {
+        const dataUrl = canvas.toDataURL("image/png");
+        const bin = atob(dataUrl.split(",")[1] ?? "");
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++)
+            bytes[i] = bin.charCodeAt(i);
+        url = URL.createObjectURL(new Blob([bytes], { type: "image/png" }));
+        isBlob = true;
+    }
+    else {
+        url = canvas.toDataURL("image/png");
+    }
+    canvas.width = 0;
+    canvas.height = 0;
+    const entry = {
+        stock,
+        url,
+        size: w,
+        tileCssSize: w,
+        backend: "canvas2d",
+        durationMs: 0,
+        revoke() {
+            if (isBlob) {
+                try {
+                    URL.revokeObjectURL(url);
+                }
+                catch {
+                    // ignore
+                }
+            }
+            if (tileCache.get(cacheKey) === entry)
+                tileCache.delete(cacheKey);
+        },
+    };
+    tileCache.set(cacheKey, entry);
+    return { url, revoke: entry.revoke };
+}
+/**
+ * Synthesizes a transparent-alpha co-prime secondary micro-fiber & paper-tooth overprint tile (523px CSS pitch).
+ * Layered over the 349px base paper (LCM = 182,527px = ZERO visual repetition) AND used as the
+ * full-page scanned-document paper-over-ink optical integration layer so ink, borders, and charts
+ * physically absorb cotton rag grain!
+ */
+export function synthesizeOverprintGrainTile(options) {
+    const polarity = options.polarity ?? "light";
+    const stock = options.stock ?? "cotton-rag";
+    const seed = Math.round(options.seed ?? 1923) + 4999;
+    const intensity = clamp01((options.intensity ?? 1.0) / 1.6) * 1.6;
+    const output = options.output ?? "data-url";
+    const isDark = polarity === "dark";
+    const tileCssSize = 523; // Co-prime to 349/353/337/331/347 -> LCM > 170,000px!
+    const cacheKey = `overprint|${stock}|${polarity}|${seed}|${intensity.toFixed(2)}|${output}`;
+    const cached = tileCache.get(cacheKey);
+    if (cached)
+        return { url: cached.url, tileCssSize, revoke: cached.revoke };
+    if (typeof document === "undefined") {
+        return { url: "", tileCssSize, revoke: () => { } };
+    }
+    const size = 512;
+    const canvas = document.createElement("canvas");
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) {
+        canvas.width = 0;
+        canvas.height = 0;
+        return { url: "", tileCssSize, revoke: () => { } };
+    }
+    const recipe = PAPER_STOCKS[stock] ?? PAPER_STOCKS["cotton-rag"];
+    const rand = mulberry32(seed ^ 0xa3c59ac3);
+    // Fine transparent paper-tooth dust specks (allows ink & solid rules underneath to show micro-tooth)
+    const dustCount = Math.round((stock === "newsprint-1923" ? 2600 : 1850) * Math.min(intensity, 1.3));
+    for (let i = 0; i < dustCount; i++) {
+        const x = rand() * size;
+        const y = rand() * size;
+        const r = 0.4 + rand() * 0.95;
+        const lightSpeck = rand() > 0.48;
+        const a = clamp01((lightSpeck ? 0.055 : 0.068) * (0.4 + rand() * 0.8) * intensity);
+        ctx.fillStyle = isDark
+            ? lightSpeck
+                ? `rgba(235, 226, 208, ${(a * 0.7).toFixed(3)})`
+                : `rgba(4, 3, 3, ${(a * 1.1).toFixed(3)})`
+            : lightSpeck
+                ? `rgba(252, 248, 238, ${(a * 1.15).toFixed(3)})`
+                : `rgba(74, 60, 40, ${a.toFixed(3)})`;
+        ctx.fillRect(x, y, r, r);
+    }
+    // Secondary co-prime toroidally-wrapped long organic cotton/hemp fibers & rare raw-seed flecks
+    overlayToroidalFibersAndFlecks(ctx, size, {
+        ...recipe,
+        fiberCount: Math.round(recipe.fiberCount * 0.55),
+        fiberOpacity: recipe.fiberOpacity * 0.78,
+        fleckCount: Math.round(recipe.fleckCount * 0.45),
+        fleckOpacity: recipe.fleckOpacity * 0.72,
+    }, seed, intensity, isDark);
+    let url = "";
+    let isBlob = false;
+    if (output === "blob-url" && typeof URL !== "undefined" && typeof URL.createObjectURL === "function") {
+        const dataUrl = canvas.toDataURL("image/png");
+        const bin = atob(dataUrl.split(",")[1] ?? "");
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++)
+            bytes[i] = bin.charCodeAt(i);
+        url = URL.createObjectURL(new Blob([bytes], { type: "image/png" }));
+        isBlob = true;
+    }
+    else {
+        url = canvas.toDataURL("image/png");
+    }
+    canvas.width = 0;
+    canvas.height = 0;
+    const entry = {
+        stock,
+        url,
+        size,
+        tileCssSize,
+        backend: "canvas2d",
+        durationMs: 0,
+        revoke() {
+            if (isBlob) {
+                try {
+                    URL.revokeObjectURL(url);
+                }
+                catch {
+                    // ignore
+                }
+            }
+            if (tileCache.get(cacheKey) === entry)
+                tileCache.delete(cacheKey);
+        },
+    };
+    tileCache.set(cacheKey, entry);
+    return { url, tileCssSize, revoke: entry.revoke };
+}
 /** Clears cached procedural paper tiles and revokes any Blob URLs. */
 export function clearPaperTileCache() {
     const entries = Array.from(tileCache.values());

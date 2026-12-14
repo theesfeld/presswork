@@ -44,4 +44,8 @@ export interface PressStampProps extends React.HTMLAttributes<HTMLSpanElement> {
 }
 /** Pressroom archival stamp wrapper with porous ink voids and subtle edge bite. */
 export declare const PressStamp: React.ForwardRefExoticComponent<PressStampProps & React.RefAttributes<HTMLSpanElement>>;
+/** Zero-interaction full-viewport paper-over-ink scan veil unifying all printed ink & rules with paper fibers. */
+export declare const PressScanOverprint: React.FC<{
+    className?: string;
+}>;
 //# sourceMappingURL=index.d.ts.map
