@@ -1,4 +1,4 @@
-import type { InkEffect, PressPolarity } from "./types.js";
+import type { CompiledInkBinding, CustomInkParams, InkEffect, InkType, PressPolarity } from "./types.js";
 export interface InkShaderPlateOptions {
     /** Prefix for SVG `<filter id="...">` elements (default: "pw"). */
     prefix?: string;
@@ -11,18 +11,57 @@ export interface InkShaderPlateOptions {
 }
 export declare function sanitizeFilterPrefix(raw?: string): string;
 /**
- * Generates physically-calibrated SVG `<defs>` filter graphs for all 7 mechanical
- * printmaking shaders (`letterpress`, `ink-bleed`, `lithograph`, `woodblock`,
- * `rubber-stamp`, `risograph`, `folio-etch`).
+ * Core Analog Sub-Nyquist Printmaking Filter Builder.
  *
- * Physics highlights:
- * - Letterpress: True top-left INNER deboss shadow (clipped inside glyph) + physical Heidelberg
- *   ink-squeeze perimeter bead + sunlit lower-right cotton paper rim highlight + fine fiber wicking.
- * - Ink Bleed: Continuous sub-pixel capillary fiber feathering (zero integer Morphology snapping).
- * - Lithograph / Woodblock / Rubber Stamp: Steep lower-tail alpha ramps driven by `toothStrength`
- *   so ~88% of ink stays razor-sharp 100% solid while ~12% of deepest stone/wood/stamp pores break through.
- * - Risograph: Subtractive multiply overprint on light paper with independent offset soy-ink grain.
- * - Folio Etch: Generous vertical region (`y="-150%" height="400%"`) so 1px hairlines never clip.
+ * ZERO `feMorphology` (eliminates integer 1px square stair-stepping).
+ * ALL noise frequencies stay strictly sub-Nyquist (`<= 0.24`) and are smoothly low-pass
+ * filtered (`feGaussianBlur stdDeviation="0.32"`) before compositing so typography looks
+ * 100% photographic and analog — NEVER pixelated or digital.
+ *
+ * Models real physical ink-on-paper variables:
+ * - `viscosity` (0..1): low = fluid spreading ink; high = stiff linseed ink with smooth DoG perimeter ink-squeeze bead.
+ * - `bleed` (0..1): organic capillary fiber wicking halo around stems & serifs.
+ * - `pressure` (0..1): mechanical platen indentation (clipped inner cavity shadow + sunlit lower-right cotton rim).
+ * - `tooth` (0..1): smooth velvety paper-valley show-through inside ink strokes.
+ * - `rollerVariation` (0..1): authentic uneven brayer / cylinder inking across lines of type.
+ * - `roughness` (0..1): organic movable-type / woodcut edge displacement.
+ */
+export declare function buildAnalogInkFilterMarkup(filterId: string, params: {
+    edgeFreq: number;
+    edgeScale: number;
+    bleedStdDev: number;
+    bleedOpacity: number;
+    toothFreq: number;
+    toothStrength: number;
+    debossOffset: number;
+    viscosity: number;
+    rollerVariation: number;
+    polarity: PressPolarity;
+    seed: number;
+    anisotropicWood?: boolean;
+    misoX?: number;
+    misoY?: number;
+    overprintColor?: string;
+    isHairline?: boolean;
+    inkType?: InkType;
+}): string;
+/**
+ * Resolves high-level user-friendly printmaking variables (`effect`, `inkType`, `viscosity`,
+ * `bleed`, `pressure`, `tooth`, `rollerVariation`, `roughness`) into concrete physical SVG filter parameters.
+ */
+export declare function resolveCustomInkParams(params: CustomInkParams, defaults: {
+    polarity: PressPolarity;
+    intensity: number;
+    seed: number;
+}): {
+    key: string;
+    markupParams: Parameters<typeof buildAnalogInkFilterMarkup>[1];
+    inkColor?: string;
+    blendMode: "multiply" | "normal";
+};
+/**
+ * Generates all 9 built-in smooth analog printmaking filters (`body-press`, `letterpress`,
+ * `ink-bleed`, `colored-ink`, `lithograph`, `woodblock`, `rubber-stamp`, `risograph`, `folio-etch`).
  */
 export declare function buildInkShaderDefsMarkup(options?: InkShaderPlateOptions): string;
 /** Returns the CSS `url(#...)` filter reference string for a given ink effect. */
@@ -32,4 +71,15 @@ export declare function getInkFilterUrl(effect: Exclude<InkEffect, "none">, pref
  * NEVER uses `display: none` so Chromium/Safari/Firefox always resolve `url(#pw-*)`.
  */
 export declare function upsertInkShaderSvgPlate(options?: InkShaderPlateOptions): SVGSVGElement | null;
+/**
+ * Compiles & deduplicates a custom per-element SVG filter directly inside the mounted shader plate.
+ * Supports unlimited wrapped elements with distinct `viscosity`, `bleed`, `pressure`, `tooth`,
+ * `rollerVariation`, `roughness`, and `inkType` settings!
+ */
+export declare function upsertCustomInkFilter(params: CustomInkParams, options?: {
+    prefix?: string;
+    polarity?: PressPolarity;
+    intensity?: number;
+    seed?: number;
+}): CompiledInkBinding;
 //# sourceMappingURL=inkShaders.d.ts.map

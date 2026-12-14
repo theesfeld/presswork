@@ -1,5 +1,5 @@
-import { getInkFilterUrl, sanitizeFilterPrefix, upsertInkShaderSvgPlate } from "./inkShaders.js";
-import { synthesizeOverprintGrainTile, synthesizePaperTile, synthesizeSheetMacroOverlay, } from "./paperEngine.js";
+import { getInkFilterUrl, sanitizeFilterPrefix, upsertCustomInkFilter, upsertInkShaderSvgPlate, } from "./inkShaders.js";
+import { synthesizeFullSheetPaper, synthesizeFullSheetScanOverprint, } from "./paperEngine.js";
 /** Reference count per mounted SVG shader plate ID for multi-instance & prefix-change safety. */
 const plateRefCounts = new Map();
 function acquirePlateRef(plateId) {
@@ -42,6 +42,7 @@ const ALL_BOUND_PROPS = [
     "--pw-surface-tile-size",
     "--pw-spine-tile-size",
     "--pw-grain-tile-size",
+    "--pw-ink-body",
     "--pw-ink-letterpress",
     "--pw-ink-bleed",
     "--pw-ink-colored",
@@ -51,13 +52,19 @@ const ALL_BOUND_PROPS = [
     "--pw-ink-risograph",
     "--pw-ink-etch",
 ];
+function parseOptNum(raw) {
+    if (raw == null || raw === "")
+        return undefined;
+    const n = Number(raw);
+    return Number.isFinite(n) ? n : undefined;
+}
 /**
- * Framework-agnostic DOM controller for `@theesfeld/presswork`.
+ * Framework-agnostic DOM controller for `@theesfeld/presswork` v0.3.0.
  *
- * Synthesizes a 3-layer non-repeating archival paper substrate (single-sheet macro scan +
- * co-prime 523px overprint fiber grain + 349px WebGL2/Canvas2D felt relief — LCM > 170,000px =
- * ZERO visual repetition), ref-counts the zero-footprint SVG printmaking shader plate, and binds
- * CSS custom properties onto `target` (`<html>` by default).
+ * Synthesizes 100% NON-REPEATING full-sheet archival paper substrates (ZERO tiling!),
+ * mounts the zero-footprint sub-Nyquist analog SVG printmaking shader plate (including
+ * hot-metal `body-press` text + per-element `viscosity`/`bleed`/`pressure`/`tooth`/`inkType`
+ * compiler), and binds CSS custom properties onto `target` (`<html>` by default).
  */
 export function mountPresswork(initial = {}) {
     const target = initial.target ?? (typeof document !== "undefined" ? document.documentElement : null);
@@ -73,12 +80,64 @@ export function mountPresswork(initial = {}) {
         surfaceColor: initial.surfaceColor,
         spineColor: initial.spineColor,
         seed: initial.seed ?? 1923,
+        sheetWidth: initial.sheetWidth ?? 1600,
+        sheetHeight: initial.sheetHeight ?? 1050,
         tileSize: initial.tileSize ?? 512,
         filterPrefix: sanitizeFilterPrefix(initial.filterPrefix),
     };
     let activePlateId = null;
     let unmounted = false;
     const preferredOutput = typeof URL !== "undefined" && typeof URL.createObjectURL === "function" ? "blob-url" : "data-url";
+    const compileInk = (params) => {
+        if (!config.enabled) {
+            return { filterId: "", filterUrl: "none", blendMode: "normal" };
+        }
+        return upsertCustomInkFilter(params, {
+            prefix: config.filterPrefix,
+            polarity: params.polarity ?? config.polarity,
+            intensity: config.inkIntensity,
+            seed: params.seed ?? config.seed,
+        });
+    };
+    const bindDeclarativeElements = (root) => {
+        if (typeof document === "undefined")
+            return;
+        const scope = root ?? target ?? document;
+        if (!scope || typeof scope.querySelectorAll !== "function")
+            return;
+        const nodes = scope.querySelectorAll("[data-pw-bleed], [data-pw-viscosity], [data-pw-pressure], [data-pw-tooth], [data-pw-ink-type], [data-pw-roller], [data-pw-roughness]");
+        nodes.forEach((el) => {
+            if (!config.enabled) {
+                el.style.removeProperty("--pw-custom-ink");
+                return;
+            }
+            const effectAttr = el.getAttribute("data-pw-ink");
+            const inkTypeAttr = el.getAttribute("data-pw-ink-type");
+            const binding = compileInk({
+                effect: effectAttr ?? undefined,
+                inkType: inkTypeAttr ?? undefined,
+                viscosity: parseOptNum(el.getAttribute("data-pw-viscosity")),
+                bleed: parseOptNum(el.getAttribute("data-pw-bleed")),
+                pressure: parseOptNum(el.getAttribute("data-pw-pressure")),
+                tooth: parseOptNum(el.getAttribute("data-pw-tooth")),
+                rollerVariation: parseOptNum(el.getAttribute("data-pw-roller")),
+                roughness: parseOptNum(el.getAttribute("data-pw-roughness")),
+                seed: parseOptNum(el.getAttribute("data-pw-seed")),
+            });
+            el.style.setProperty("--pw-custom-ink", binding.filterUrl);
+            el.style.filter = binding.filterUrl;
+            if (binding.inkColor && (!el.style.color || el.dataset.pwManagedColor === "1")) {
+                el.style.color = binding.inkColor;
+                el.dataset.pwManagedColor = "1";
+            }
+            if (binding.blendMode === "multiply") {
+                el.style.mixBlendMode = "multiply";
+            }
+            else {
+                el.style.removeProperty("mix-blend-mode");
+            }
+        });
+    };
     const apply = () => {
         if (unmounted || !target || typeof document === "undefined")
             return;
@@ -99,6 +158,7 @@ export function mountPresswork(initial = {}) {
             target.style.removeProperty("--pw-paper-spine");
             target.style.removeProperty("--pw-paper-sheet-macro");
             target.style.removeProperty("--pw-paper-grain-overlay");
+            target.style.setProperty("--pw-ink-body", "none");
             target.style.setProperty("--pw-ink-letterpress", "none");
             target.style.setProperty("--pw-ink-bleed", "none");
             target.style.setProperty("--pw-ink-colored", "none");
@@ -107,6 +167,7 @@ export function mountPresswork(initial = {}) {
             target.style.setProperty("--pw-ink-stamp", "none");
             target.style.setProperty("--pw-ink-risograph", "none");
             target.style.setProperty("--pw-ink-etch", "none");
+            bindDeclarativeElements();
             return;
         }
         // 1. Ref-counted SVG ink shader plate mount / prefix swap
@@ -124,7 +185,8 @@ export function mountPresswork(initial = {}) {
             polarity: config.polarity,
             seed: config.seed,
         });
-        // 2. Bind CSS custom properties for all 8 viscosity-aware ink shaders
+        // 2. Bind CSS custom properties for all 9 smooth analog ink shaders (including body-press!)
+        target.style.setProperty("--pw-ink-body", getInkFilterUrl("body-press", prefix));
         target.style.setProperty("--pw-ink-letterpress", getInkFilterUrl("letterpress", prefix));
         target.style.setProperty("--pw-ink-bleed", getInkFilterUrl("ink-bleed", prefix));
         target.style.setProperty("--pw-ink-colored", getInkFilterUrl("colored-ink", prefix));
@@ -133,67 +195,64 @@ export function mountPresswork(initial = {}) {
         target.style.setProperty("--pw-ink-stamp", getInkFilterUrl("rubber-stamp", prefix));
         target.style.setProperty("--pw-ink-risograph", getInkFilterUrl("risograph", prefix));
         target.style.setProperty("--pw-ink-etch", getInkFilterUrl("folio-etch", prefix));
-        // 3. Synthesize & bind 3-layer non-repeating archival paper substrate
-        const bgTile = synthesizePaperTile({
+        // 3. Synthesize 100% NON-REPEATING full-sheet archival paper substrates (ZERO tiling!)
+        const bgSheet = synthesizeFullSheetPaper({
             stock: effectiveBgStock,
-            size: config.tileSize,
+            width: config.sheetWidth,
+            height: config.sheetHeight,
             seed: config.seed,
             baseColor: config.bgColor,
             polarity: config.polarity,
             intensity: config.paperIntensity,
             output: preferredOutput,
         });
-        const surfaceTile = synthesizePaperTile({
+        const surfaceSheet = synthesizeFullSheetPaper({
             stock: effectiveSurfaceStock,
-            size: config.tileSize,
+            width: Math.round(config.sheetWidth * 0.85),
+            height: Math.round(config.sheetHeight * 0.85),
             seed: config.seed + 37,
             baseColor: config.surfaceColor ?? (config.polarity === "dark" ? "#1D1B18" : "#F5F1E6"),
             polarity: config.polarity,
-            intensity: config.paperIntensity * 0.85,
+            intensity: config.paperIntensity * 0.86,
             output: preferredOutput,
         });
-        const spineTile = synthesizePaperTile({
+        const spineSheet = synthesizeFullSheetPaper({
             stock: config.spineStock,
-            size: Math.min(config.tileSize, 384),
+            width: 320,
+            height: Math.min(config.sheetHeight, 1080),
             seed: config.seed + 71,
             baseColor: config.spineColor ?? (config.polarity === "dark" ? "#181614" : "#DFD7C8"),
             polarity: config.polarity,
-            intensity: config.paperIntensity * 0.95,
+            intensity: config.paperIntensity * 0.96,
             output: preferredOutput,
         });
-        const macroSheet = synthesizeSheetMacroOverlay({
+        const scanOverprint = synthesizeFullSheetScanOverprint({
             stock: effectiveBgStock,
+            width: Math.round(config.sheetWidth * 0.9),
+            height: Math.round(config.sheetHeight * 0.9),
             polarity: config.polarity,
             seed: config.seed,
             intensity: config.paperIntensity,
             output: preferredOutput,
         });
-        const overprintGrain = synthesizeOverprintGrainTile({
-            stock: effectiveBgStock,
-            polarity: config.polarity,
-            seed: config.seed,
-            intensity: config.paperIntensity,
-            output: preferredOutput,
-        });
-        if (bgTile.url) {
-            target.style.setProperty("--pw-paper-bg", `url("${bgTile.url}")`);
-            target.style.setProperty("--pw-tile-size", `${bgTile.tileCssSize}px`);
+        if (bgSheet.url) {
+            target.style.setProperty("--pw-paper-bg", `url("${bgSheet.url}")`);
+            target.style.setProperty("--pw-tile-size", "cover");
         }
-        if (surfaceTile.url) {
-            target.style.setProperty("--pw-paper-surface", `url("${surfaceTile.url}")`);
-            target.style.setProperty("--pw-surface-tile-size", `${surfaceTile.tileCssSize}px`);
+        if (surfaceSheet.url) {
+            target.style.setProperty("--pw-paper-surface", `url("${surfaceSheet.url}")`);
+            target.style.setProperty("--pw-surface-tile-size", "cover");
         }
-        if (spineTile.url) {
-            target.style.setProperty("--pw-paper-spine", `url("${spineTile.url}")`);
-            target.style.setProperty("--pw-spine-tile-size", `${spineTile.tileCssSize}px`);
+        if (spineSheet.url) {
+            target.style.setProperty("--pw-paper-spine", `url("${spineSheet.url}")`);
+            target.style.setProperty("--pw-spine-tile-size", "cover");
         }
-        if (macroSheet.url) {
-            target.style.setProperty("--pw-paper-sheet-macro", `url("${macroSheet.url}")`);
+        if (scanOverprint.url) {
+            target.style.setProperty("--pw-paper-sheet-macro", `url("${scanOverprint.url}")`);
+            target.style.setProperty("--pw-paper-grain-overlay", `url("${scanOverprint.url}")`);
+            target.style.setProperty("--pw-grain-tile-size", "cover");
         }
-        if (overprintGrain.url) {
-            target.style.setProperty("--pw-paper-grain-overlay", `url("${overprintGrain.url}")`);
-            target.style.setProperty("--pw-grain-tile-size", `${overprintGrain.tileCssSize}px`);
-        }
+        bindDeclarativeElements();
     };
     apply();
     return {
@@ -214,6 +273,8 @@ export function mountPresswork(initial = {}) {
         getFilterUrl(effect) {
             return config.enabled ? getInkFilterUrl(effect, config.filterPrefix) : "none";
         },
+        compileInk,
+        bindDeclarativeElements,
         unmount() {
             if (unmounted)
                 return;

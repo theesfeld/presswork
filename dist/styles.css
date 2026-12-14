@@ -1,6 +1,6 @@
 /* ==========================================================================
-   @theesfeld/presswork v0.2.0 — Photorealistic Non-Repeating Paper & Mechanical
-   Printmaking CSS (Drop-in utility layer for React, Vue, Svelte, Next.js, HTML)
+   @theesfeld/presswork v0.3.0 — True Zero-Repetition Scanned Paper &
+   Per-Element Viscosity / Bleed / Pressure Mechanical Printmaking CSS
    ========================================================================== */
 
 :root {
@@ -9,10 +9,11 @@
   --pw-paper-spine: none;
   --pw-paper-sheet-macro: none;
   --pw-paper-grain-overlay: none;
-  --pw-tile-size: 349px;
-  --pw-surface-tile-size: 349px;
-  --pw-spine-tile-size: 257px;
-  --pw-grain-tile-size: 523px;
+  --pw-tile-size: cover;
+  --pw-surface-tile-size: cover;
+  --pw-spine-tile-size: cover;
+  --pw-grain-tile-size: cover;
+  --pw-ink-body: none;
   --pw-ink-letterpress: none;
   --pw-ink-bleed: none;
   --pw-ink-colored: none;
@@ -24,43 +25,37 @@
 }
 
 /* --------------------------------------------------------------------------
-   1. Aperiodic Non-Repeating 3-Layer Paper Substrates (LCM > 170,000px = 0 seams)
+   1. True Zero-Repetition Full-Sheet Archival Paper Substrates (NO TILING!)
    -------------------------------------------------------------------------- */
 .pw-paper-canvas {
-  background-image: var(--pw-paper-sheet-macro), var(--pw-paper-grain-overlay), var(--pw-paper-bg);
-  background-repeat: no-repeat, repeat, repeat;
-  background-size:
-    100% 100%,
-    var(--pw-grain-tile-size) var(--pw-grain-tile-size),
-    var(--pw-tile-size) var(--pw-tile-size);
-  background-position: 0 0, 113px 79px, 0 0;
+  background-image: var(--pw-paper-bg);
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center top;
+  background-attachment: fixed;
 }
 
 .pw-paper-surface {
-  background-image: var(--pw-paper-grain-overlay), var(--pw-paper-surface);
-  background-repeat: repeat, repeat;
-  background-size:
-    var(--pw-grain-tile-size) var(--pw-grain-tile-size),
-    var(--pw-surface-tile-size) var(--pw-surface-tile-size);
-  background-position: 67px 41px, 0 0;
+  background-image: var(--pw-paper-surface);
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center center;
 }
 
 .pw-paper-spine {
   background-image: var(--pw-paper-spine);
-  background-repeat: repeat;
-  background-size: var(--pw-spine-tile-size) var(--pw-spine-tile-size);
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: left top;
 }
 
-/* Archival broadsheet sheet with non-repeating deckle patina + physical edge shadow */
+/* Archival broadsheet proof sheet with unique non-repeating deckle patina */
 .pw-paper-sheet {
   position: relative;
-  background-image: var(--pw-paper-sheet-macro), var(--pw-paper-grain-overlay), var(--pw-paper-surface);
-  background-repeat: no-repeat, repeat, repeat;
-  background-size:
-    100% 100%,
-    var(--pw-grain-tile-size) var(--pw-grain-tile-size),
-    var(--pw-surface-tile-size) var(--pw-surface-tile-size);
-  background-position: 0 0, 173px 97px, 0 0;
+  background-image: var(--pw-paper-surface);
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center center;
   box-shadow:
     inset 0 1px 0 rgba(255, 253, 247, 0.72),
     inset 0 -1px 0 rgba(52, 44, 32, 0.14);
@@ -73,37 +68,56 @@
     inset 0 -1px 0 rgba(0, 0, 0, 0.42);
 }
 
-/* Full-Viewport Scanned-Document Paper-Over-Ink Optical Integration Veil:
-   Makes ink, hairlines, borders, and charts physically absorb paper grain! */
+/* Full-Viewport Non-Repeating Scanned-Document Paper-Over-Ink Integration Veil */
 .pw-scan-overprint {
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 8500;
-  background-image: var(--pw-paper-sheet-macro), var(--pw-paper-grain-overlay);
-  background-repeat: no-repeat, repeat;
-  background-size: 100% 100%, var(--pw-grain-tile-size) var(--pw-grain-tile-size);
-  background-position: 0 0, 211px 149px;
+  background-image: var(--pw-paper-sheet-macro);
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center center;
   mix-blend-mode: multiply;
-  opacity: 0.42;
+  opacity: 0.44;
 }
 
 [data-presswork-polarity="dark"] .pw-scan-overprint {
   mix-blend-mode: soft-light;
-  opacity: 0.34;
+  opacity: 0.32;
 }
 
 /* --------------------------------------------------------------------------
-   2. Viscosity-Aware Mechanical Printmaking Ink Shaders (GPU SVG Filter Pipeline)
+   2. Smooth Sub-Nyquist Analog Printmaking Ink Shaders (Zero Pixelation)
    -------------------------------------------------------------------------- */
+.pw-ink-body {
+  filter: var(--pw-ink-body);
+  mix-blend-mode: multiply;
+  -webkit-font-smoothing: antialiased;
+}
+
+[data-presswork-polarity="dark"] .pw-ink-body {
+  mix-blend-mode: normal;
+}
+
 .pw-ink-letterpress {
   filter: var(--pw-ink-letterpress);
+  mix-blend-mode: multiply;
   -webkit-font-smoothing: antialiased;
+}
+
+[data-presswork-polarity="dark"] .pw-ink-letterpress {
+  mix-blend-mode: normal;
 }
 
 .pw-ink-bleed {
   filter: var(--pw-ink-bleed);
+  mix-blend-mode: multiply;
   -webkit-font-smoothing: antialiased;
+}
+
+[data-presswork-polarity="dark"] .pw-ink-bleed {
+  mix-blend-mode: normal;
 }
 
 .pw-ink-colored {
@@ -118,11 +132,21 @@
 
 .pw-ink-lithograph {
   filter: var(--pw-ink-lithograph);
+  mix-blend-mode: multiply;
   -webkit-font-smoothing: antialiased;
+}
+
+[data-presswork-polarity="dark"] .pw-ink-lithograph {
+  mix-blend-mode: normal;
 }
 
 .pw-ink-woodblock {
   filter: var(--pw-ink-woodblock);
+  mix-blend-mode: multiply;
+}
+
+[data-presswork-polarity="dark"] .pw-ink-woodblock {
+  mix-blend-mode: normal;
 }
 
 .pw-ink-stamp {
@@ -177,6 +201,7 @@
   display: none !important;
 }
 
+[data-presswork="off"] .pw-ink-body,
 [data-presswork="off"] .pw-ink-letterpress,
 [data-presswork="off"] .pw-ink-bleed,
 [data-presswork="off"] .pw-ink-colored,
@@ -203,6 +228,7 @@
   .pw-deboss-rule {
     box-shadow: none !important;
   }
+  .pw-ink-body,
   .pw-ink-letterpress,
   .pw-ink-bleed,
   .pw-ink-colored,
@@ -230,6 +256,7 @@
   .pw-deboss-rule {
     box-shadow: none !important;
   }
+  .pw-ink-body,
   .pw-ink-letterpress,
   .pw-ink-bleed,
   .pw-ink-colored,

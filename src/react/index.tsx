@@ -2,8 +2,17 @@
 
 import React, { createContext, forwardRef, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { mountPresswork } from "../dom.js";
-import { getInkFilterUrl } from "../inkShaders.js";
-import type { InkEffect, PaperStock, PressPolarity, PressworkConfig, PressworkHandle } from "../types.js";
+import { getInkFilterUrl, upsertCustomInkFilter } from "../inkShaders.js";
+import type {
+  CompiledInkBinding,
+  CustomInkParams,
+  InkEffect,
+  InkType,
+  PaperStock,
+  PressPolarity,
+  PressworkConfig,
+  PressworkHandle,
+} from "../types.js";
 
 export interface PressworkContextValue {
   stock: PaperStock;
@@ -11,12 +20,15 @@ export interface PressworkContextValue {
   enabled: boolean;
   paperIntensity: number;
   inkIntensity: number;
+  filterPrefix: string;
+  seed: number;
   setStock: (stock: PaperStock) => void;
   setPolarity: (polarity: PressPolarity) => void;
   setEnabled: (enabled: boolean) => void;
   setPaperIntensity: (intensity: number) => void;
   setInkIntensity: (intensity: number) => void;
   getFilterUrl: (effect: Exclude<InkEffect, "none">) => string;
+  compileInk: (params: CustomInkParams) => CompiledInkBinding;
 }
 
 const PressworkContext = createContext<PressworkContextValue | null>(null);
@@ -27,7 +39,7 @@ export interface PressworkProviderProps extends PressworkConfig {
 
 /**
  * React 18/19 (Next.js App Router compatible) Provider that mounts `@theesfeld/presswork`
- * paper substrates & SVG printmaking shaders cleanly once and reacts smoothly to prop/state updates.
+ * non-repeating paper substrates & per-element mechanical printmaking shaders cleanly once.
  */
 export const PressworkProvider: React.FC<PressworkProviderProps> = ({
   children,
@@ -42,6 +54,8 @@ export const PressworkProvider: React.FC<PressworkProviderProps> = ({
   surfaceColor,
   spineColor,
   seed = 1923,
+  sheetWidth = 1600,
+  sheetHeight = 1050,
   tileSize = 512,
   filterPrefix = "pw",
   target,
@@ -53,7 +67,6 @@ export const PressworkProvider: React.FC<PressworkProviderProps> = ({
   const [inkIntensity, setInkIntensity] = useState<number>(propInkIntensity);
   const handleRef = useRef<PressworkHandle | null>(null);
 
-  // Sync controlled props cleanly in a single effect (zero double-synthesis desync)
   const prevPropsRef = useRef({
     propStock,
     propPolarity,
@@ -82,7 +95,6 @@ export const PressworkProvider: React.FC<PressworkProviderProps> = ({
     setInkIntensity(propInkIntensity);
   }
 
-  // Latest config snapshot for target mount/remount
   const latestConfigRef = useRef<PressworkConfig>({});
   latestConfigRef.current = {
     stock,
@@ -96,12 +108,13 @@ export const PressworkProvider: React.FC<PressworkProviderProps> = ({
     surfaceColor,
     spineColor,
     seed,
+    sheetWidth,
+    sheetHeight,
     tileSize,
     filterPrefix,
     target,
   };
 
-  // Mount/unmount lifecycle strictly keyed by `target` (prevents stale attributes on old targets)
   useEffect(() => {
     const handle = mountPresswork(latestConfigRef.current);
     handleRef.current = handle;
@@ -113,7 +126,6 @@ export const PressworkProvider: React.FC<PressworkProviderProps> = ({
     };
   }, [target]);
 
-  // Config update effect (fast cached synthesis / SVG update)
   useEffect(() => {
     handleRef.current?.update({
       stock,
@@ -127,6 +139,8 @@ export const PressworkProvider: React.FC<PressworkProviderProps> = ({
       surfaceColor,
       spineColor,
       seed,
+      sheetWidth,
+      sheetHeight,
       tileSize,
       filterPrefix,
     });
@@ -142,6 +156,8 @@ export const PressworkProvider: React.FC<PressworkProviderProps> = ({
     surfaceColor,
     spineColor,
     seed,
+    sheetWidth,
+    sheetHeight,
     tileSize,
     filterPrefix,
   ]);
@@ -153,14 +169,25 @@ export const PressworkProvider: React.FC<PressworkProviderProps> = ({
       enabled,
       paperIntensity,
       inkIntensity,
+      filterPrefix,
+      seed,
       setStock,
       setPolarity,
       setEnabled,
       setPaperIntensity,
       setInkIntensity,
       getFilterUrl: (effect) => (enabled ? getInkFilterUrl(effect, filterPrefix) : "none"),
+      compileInk: (params) =>
+        enabled
+          ? upsertCustomInkFilter(params, {
+              prefix: filterPrefix,
+              polarity: params.polarity ?? polarity,
+              intensity: inkIntensity,
+              seed: params.seed ?? seed,
+            })
+          : { filterId: "", filterUrl: "none", blendMode: "normal" },
     }),
-    [stock, polarity, enabled, paperIntensity, inkIntensity, filterPrefix],
+    [stock, polarity, enabled, paperIntensity, inkIntensity, filterPrefix, seed],
   );
 
   return <PressworkContext.Provider value={value}>{children}</PressworkContext.Provider>;
@@ -175,18 +202,22 @@ export function usePresswork(): PressworkContextValue {
       enabled: false,
       paperIntensity: 1,
       inkIntensity: 1,
+      filterPrefix: "pw",
+      seed: 1923,
       setStock: () => {},
       setPolarity: () => {},
       setEnabled: () => {},
       setPaperIntensity: () => {},
       setInkIntensity: () => {},
       getFilterUrl: () => "none",
+      compileInk: () => ({ filterId: "", filterUrl: "none", blendMode: "normal" }),
     };
   }
   return ctx;
 }
 
 const INK_CLASS: Record<InkEffect, string> = {
+  "body-press": "pw-ink-body",
   letterpress: "pw-ink-letterpress",
   "ink-bleed": "pw-ink-bleed",
   "colored-ink": "pw-ink-colored",
@@ -199,37 +230,111 @@ const INK_CLASS: Record<InkEffect, string> = {
 };
 
 export interface PressTextProps extends React.HTMLAttributes<HTMLElement> {
-  /** Mechanical ink shader to apply (default: "letterpress"). */
+  /** Base mechanical ink preset (default: "letterpress"). */
   effect?: InkEffect;
   /** Semantic HTML tag to render (default: "span"). */
-  as?: "h1" | "h2" | "h3" | "h4" | "p" | "span" | "div" | "strong" | "em";
+  as?: "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "p" | "span" | "div" | "strong" | "em" | "blockquote" | "section" | "article";
+  /** Pigment chemistry preset ("carbon" | "vermilion" | "prussian" | "ochre" | "verdigris" | "sepia" | "chalk" | "custom"). */
+  inkType?: InkType;
+  /** Ink viscosity (0.0 fluid high-bleed .. 1.0 stiff linseed oil ink with dense edge bead). */
+  viscosity?: number;
+  /** Capillary bleed into cotton rag fibers (0.0 crisp .. 1.0 heavy wet wicking). */
+  bleed?: number;
+  /** Mechanical platen indentation pressure (0.0 flat litho .. 1.0 deep Heidelberg bite). */
+  pressure?: number;
+  /** Smooth paper-valley tooth inside strokes (0.0 smooth .. 1.0 heavy grained stone/wood). */
+  tooth?: number;
+  /** Uneven brayer / press-roller tonal variation across lines (0.0 .. 1.0). */
+  rollerVariation?: number;
+  /** Movable-type edge organic roughness (0.0 .. 1.0). */
+  roughness?: number;
+  /** Deterministic seed for unique organic impression per element. */
+  seed?: number;
 }
 
-/** Applies a calibrated mechanical printmaking ink shader to display headings or numerals. */
+/**
+ * Wraps ANY heading, paragraph, body content block, or graphic in a physically-calibrated
+ * mechanical printmaking ink shader with optional per-element `inkType`, `viscosity`,
+ * `bleed`, `pressure`, `tooth`, `rollerVariation`, and `roughness` controls!
+ */
 export const PressText = forwardRef<HTMLElement, PressTextProps>(function PressText(
-  { effect = "letterpress", as = "span", className = "", children, ...rest },
+  {
+    effect = "letterpress",
+    as = "span",
+    inkType,
+    viscosity,
+    bleed,
+    pressure,
+    tooth,
+    rollerVariation,
+    roughness,
+    seed,
+    className = "",
+    style,
+    children,
+    ...rest
+  },
   ref,
 ) {
-  const inkCls = INK_CLASS[effect] ?? "";
+  const pw = usePresswork();
+  const hasCustomVars =
+    inkType !== undefined ||
+    viscosity !== undefined ||
+    bleed !== undefined ||
+    pressure !== undefined ||
+    tooth !== undefined ||
+    rollerVariation !== undefined ||
+    roughness !== undefined ||
+    seed !== undefined;
+
+  const compiled = useMemo(() => {
+    if (!hasCustomVars || effect === "none") return null;
+    return pw.compileInk({
+      effect,
+      inkType,
+      viscosity,
+      bleed,
+      pressure,
+      tooth,
+      rollerVariation,
+      roughness,
+      seed,
+    });
+  }, [pw, hasCustomVars, effect, inkType, viscosity, bleed, pressure, tooth, rollerVariation, roughness, seed]);
+
+  const inkCls = hasCustomVars ? "" : INK_CLASS[effect] ?? "";
+  const mergedStyle: React.CSSProperties | undefined = compiled
+    ? {
+        ...style,
+        filter: compiled.filterUrl,
+        ...(compiled.inkColor && !style?.color ? { color: compiled.inkColor } : {}),
+        mixBlendMode: compiled.blendMode,
+      }
+    : style;
+
   return React.createElement(
     as,
     {
       ...rest,
       ref,
+      style: mergedStyle,
       className: `${inkCls}${className ? ` ${className}` : ""}`.trim(),
     },
     children,
   );
 });
 
+/** Semantic alias for wrapping multi-paragraph body content or sections in per-element ink shaders. */
+export const PressBlock = PressText;
+
 export interface PressSurfaceProps extends React.HTMLAttributes<HTMLElement> {
-  /** Which bound paper substrate layer to apply (default: "surface"). */
+  /** Which bound non-repeating paper substrate layer to apply (default: "surface"). */
   layer?: "canvas" | "surface" | "sheet" | "spine";
   /** Semantic HTML container element (default: "div"). */
   as?: "div" | "section" | "article" | "main" | "aside" | "header" | "footer" | "nav";
 }
 
-/** Applies the seamless synthesized procedural paper substrate to a container. */
+/** Applies the 100% non-repeating synthesized archival paper substrate to a container. */
 export const PressSurface = forwardRef<HTMLElement, PressSurfaceProps>(function PressSurface(
   { layer = "surface", as = "div", className = "", children, ...rest },
   ref,
@@ -258,7 +363,7 @@ export interface PressStampProps extends React.HTMLAttributes<HTMLSpanElement> {
   effect?: "rubber-stamp" | "risograph" | "woodblock";
 }
 
-/** Pressroom archival stamp wrapper with porous ink voids and subtle edge bite. */
+/** Pressroom archival stamp wrapper with porous ink voids and smooth compressed rim. */
 export const PressStamp = forwardRef<HTMLSpanElement, PressStampProps>(function PressStamp(
   { effect = "rubber-stamp", className = "", children, ...rest },
   ref,
@@ -270,7 +375,7 @@ export const PressStamp = forwardRef<HTMLSpanElement, PressStampProps>(function 
   );
 });
 
-/** Zero-interaction full-viewport paper-over-ink scan veil unifying all printed ink & rules with paper fibers. */
+/** Zero-interaction full-viewport non-repeating paper-over-ink scan veil unifying all printed ink & rules with paper fibers. */
 export const PressScanOverprint: React.FC<{ className?: string }> = ({ className = "" }) => (
   <div aria-hidden="true" className={`pw-scan-overprint${className ? ` ${className}` : ""}`.trim()} />
 );

@@ -1,13 +1,17 @@
 /**
- * @theesfeld/presswork
- * Physically-based procedural paper substrates & mechanical printmaking shaders
- * (letterpress, capillary ink bleed, stone lithography, woodblock, rubber stamp, risograph)
+ * @theesfeld/presswork v0.3.0
+ * True non-repeating photorealistic scanned-paper substrates & per-element
+ * viscosity / bleed / pressure / ink-type mechanical printmaking shaders
  * for any web stack — zero runtime dependencies.
  */
 
 export type {
+  CompiledInkBinding,
+  CustomInkParams,
   InkEffect,
   InkShaderRecipe,
+  InkType,
+  InkTypeProfile,
   PaperStock,
   PaperStockRecipe,
   PaperTileResult,
@@ -17,7 +21,7 @@ export type {
   SynthesizePaperOptions,
 } from "./types.js";
 
-export { INK_SHADERS, PAPER_STOCKS, parseHexRgb } from "./presets.js";
+export { INK_SHADERS, INK_TYPES, PAPER_STOCKS, parseHexRgb } from "./presets.js";
 export {
   mulberry32,
   periodicFbm2D,
@@ -30,14 +34,19 @@ export { FULLSCREEN_VERTEX_SHADER_GLSL300, PAPER_FRAGMENT_SHADER_GLSL300 } from 
 export {
   clearPaperTileCache,
   getPaperStockRecipe,
+  synthesizeFullSheetPaper,
+  synthesizeFullSheetScanOverprint,
   synthesizeOverprintGrainTile,
   synthesizePaperTile,
   synthesizeSheetMacroOverlay,
 } from "./paperEngine.js";
 export {
+  buildAnalogInkFilterMarkup,
   buildInkShaderDefsMarkup,
   getInkFilterUrl,
+  resolveCustomInkParams,
   sanitizeFilterPrefix,
+  upsertCustomInkFilter,
   upsertInkShaderSvgPlate,
 } from "./inkShaders.js";
 export type { InkShaderPlateOptions } from "./inkShaders.js";

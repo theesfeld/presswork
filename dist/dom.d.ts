@@ -1,11 +1,11 @@
 import type { PressworkConfig, PressworkHandle } from "./types.js";
 /**
- * Framework-agnostic DOM controller for `@theesfeld/presswork`.
+ * Framework-agnostic DOM controller for `@theesfeld/presswork` v0.3.0.
  *
- * Synthesizes a 3-layer non-repeating archival paper substrate (single-sheet macro scan +
- * co-prime 523px overprint fiber grain + 349px WebGL2/Canvas2D felt relief — LCM > 170,000px =
- * ZERO visual repetition), ref-counts the zero-footprint SVG printmaking shader plate, and binds
- * CSS custom properties onto `target` (`<html>` by default).
+ * Synthesizes 100% NON-REPEATING full-sheet archival paper substrates (ZERO tiling!),
+ * mounts the zero-footprint sub-Nyquist analog SVG printmaking shader plate (including
+ * hot-metal `body-press` text + per-element `viscosity`/`bleed`/`pressure`/`tooth`/`inkType`
+ * compiler), and binds CSS custom properties onto `target` (`<html>` by default).
  */
 export declare function mountPresswork(initial?: PressworkConfig): PressworkHandle;
 //# sourceMappingURL=dom.d.ts.map

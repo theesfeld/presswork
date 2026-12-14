@@ -1,18 +1,23 @@
 import type { PaperStock, PaperStockRecipe, PaperTileResult, PressPolarity, SynthesizePaperOptions } from "./types.js";
 /**
- * Synthesizes a seamless, high-DPI physically-based archival paper tile.
- * Reuses a single offscreen WebGL2 GLSL shader pipeline (zero context leaks) with exact Canvas2D fallback.
+ * Synthesizes ONE continuous, 100% NON-REPEATING full-viewport archival paper sheet (`1600x1050` default).
+ * ZERO repeating patterns, ZERO tiling seams, ZERO digital repetition anywhere on screen!
+ */
+export declare function synthesizeFullSheetPaper(options: SynthesizePaperOptions): PaperTileResult;
+/**
+ * Synthesizes a legacy seamless toroidal square tile (when explicit repeating CSS tiles are desired).
  */
 export declare function synthesizePaperTile(options: SynthesizePaperOptions): PaperTileResult;
 /**
- * Synthesizes a non-repeating, single-sheet macro archival paper scan overlay (1024x768).
- * Rendered ONCE and stretched `100% 100% no-repeat` across the viewport so NO TWO SPOTS
- * on the screen share the same tonal aging, edge deckle patina, faint handling crease,
- * or organic cellulose density cloud (eliminates digital tiling completely).
+ * Synthesizes a 100% NON-REPEATING full-sheet transparent-alpha paper-over-ink scan veil (`1440x960`).
+ * Placed cleanly over ink, rules, charts, and body text via `mix-blend-mode: multiply` (`soft-light` dark)
+ * so EVERY printed pixel absorbs unique cotton fibers & paper-tooth grain with ZERO tiling!
  */
-export declare function synthesizeSheetMacroOverlay(options: {
+export declare function synthesizeFullSheetScanOverprint(options: {
     polarity?: PressPolarity;
     stock?: PaperStock;
+    width?: number;
+    height?: number;
     seed?: number;
     intensity?: number;
     output?: "data-url" | "blob-url";
@@ -20,24 +25,14 @@ export declare function synthesizeSheetMacroOverlay(options: {
     url: string;
     revoke: () => void;
 };
-/**
- * Synthesizes a transparent-alpha co-prime secondary micro-fiber & paper-tooth overprint tile (523px CSS pitch).
- * Layered over the 349px base paper (LCM = 182,527px = ZERO visual repetition) AND used as the
- * full-page scanned-document paper-over-ink optical integration layer so ink, borders, and charts
- * physically absorb cotton rag grain!
- */
-export declare function synthesizeOverprintGrainTile(options: {
-    polarity?: PressPolarity;
-    stock?: PaperStock;
-    seed?: number;
-    intensity?: number;
-    output?: "data-url" | "blob-url";
-}): {
-    url: string;
+/** Backwards-compatible aliases for v0.2.0 consumers. */
+export declare const synthesizeSheetMacroOverlay: typeof synthesizeFullSheetScanOverprint;
+export declare const synthesizeOverprintGrainTile: (opts: Parameters<typeof synthesizeFullSheetScanOverprint>[0]) => {
     tileCssSize: number;
+    url: string;
     revoke: () => void;
 };
-/** Clears cached procedural paper tiles and revokes any Blob URLs. */
+/** Clears cached procedural paper sheets/tiles and revokes any Blob URLs. */
 export declare function clearPaperTileCache(): void;
 export declare function getPaperStockRecipe(stock: PaperStock): PaperStockRecipe;
 //# sourceMappingURL=paperEngine.d.ts.map
