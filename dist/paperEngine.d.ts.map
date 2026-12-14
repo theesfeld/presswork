@@ -1,0 +1,1 @@
+{"version":3,"file":"paperEngine.d.ts","sourceRoot":"","sources":["../src/paperEngine.ts"],"names":[],"mappings":"AAGA,OAAO,KAAK,EAAE,UAAU,EAAE,gBAAgB,EAAE,eAAe,EAAiB,sBAAsB,EAAE,MAAM,YAAY,CAAC;AAmevH;;;GAGG;AACH,wBAAgB,mBAAmB,CAAC,OAAO,EAAE,sBAAsB,GAAG,eAAe,CAoHpF;AAED,sEAAsE;AACtE,wBAAgB,mBAAmB,IAAI,IAAI,CAM1C;AAED,wBAAgB,mBAAmB,CAAC,KAAK,EAAE,UAAU,GAAG,gBAAgB,CAEvE"}

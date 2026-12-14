@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>@theesfeld/presswork — Printmaking & Paper Shader Specimen</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62.5..125,400..900&family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..700,0..100,0..1;1,9..144,300..700,0..100,0..1&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../dist/styles.css" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100svh;
+      background-color: #EDE7D9;
+      color: #121210;
+      font-family: 'IBM Plex Mono', ui-monospace, monospace;
+      transition: background-color 180ms ease, color 180ms ease;
+    }
+    html[data-presswork-polarity="dark"] body {
+      background-color: #141311;
+      color: #EFE9DC;
+    }
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 28px 64px;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      padding: 12px 16px;
+      border: 1.5px solid currentColor;
+      margin-bottom: 28px;
+      font-size: 12px;
+    }
+    .controls select, .controls button, .controls input[type="range"] {
+      font-family: inherit;
+      font-size: 12px;
+      padding: 4px 8px;
+      border: 1px solid currentColor;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+    }
+    .broadsheet {
+      border: 2px solid currentColor;
+      padding: 36px 40px;
+    }
+    .kicker {
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      opacity: 0.78;
+      margin-bottom: 8px;
+    }
+    .masthead {
+      margin: 0 0 18px;
+      font-size: clamp(46px, 6.2vw, 82px);
+      line-height: 0.9;
+      letter-spacing: -0.035em;
+    }
+    .masthead em {
+      font-family: 'Fraunces', Georgia, serif;
+      font-style: italic;
+      font-weight: 360;
+      padding-right: 0.08em;
+    }
+    .masthead strong {
+      font-family: 'Archivo', sans-serif;
+      font-weight: 900;
+      font-stretch: 66%;
+      text-transform: uppercase;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+      margin-top: 28px;
+    }
+    .specimen {
+      border-top: 2px solid currentColor;
+      padding-top: 14px;
+    }
+    .specimen-title {
+      font-family: 'Archivo', sans-serif;
+      font-weight: 900;
+      font-stretch: 70%;
+      font-size: 38px;
+      line-height: 0.96;
+      margin: 8px 0 10px;
+      text-transform: uppercase;
+    }
+    .specimen-num {
+      font-family: 'Archivo', sans-serif;
+      font-weight: 900;
+      font-stretch: 68%;
+      font-size: 56px;
+      line-height: 0.95;
+      margin: 6px 0;
+    }
+    .stamp-badge {
+      display: inline-block;
+      border: 2px solid #B82924;
+      color: #B82924;
+      padding: 4px 12px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      font-size: 12px;
+      text-transform: uppercase;
+      transform: rotate(-1.5deg);
+    }
+    .meta {
+      font-size: 11px;
+      opacity: 0.72;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body class="pw-paper-canvas">
+  <div class="wrap">
+    <div class="controls pw-paper-surface">
+      <label>Stock:
+        <select id="stock">
+          <option value="cotton-rag" selected>300gsm Cotton Rag</option>
+          <option value="laid-archival">Laid Archival</option>
+          <option value="cold-press">Cold-Press Heavy</option>
+          <option value="newsprint-1923">1923 Weimar Newsprint</option>
+          <option value="linen-binding">Archival Bookcloth Linen</option>
+          <option value="darkroom-litho">Darkroom Litho Stone</option>
+        </select>
+      </label>
+      <label>Polarity:
+        <select id="polarity">
+          <option value="light" selected>Light Paper</option>
+          <option value="dark">Dark Stone</option>
+        </select>
+      </label>
+      <label>Paper Relief: <input id="paperInt" type="range" min="0" max="1.6" step="0.05" value="1.15" /></label>
+      <label>Ink Bite: <input id="inkInt" type="range" min="0" max="1.5" step="0.05" value="1.05" /></label>
+      <button id="toggleBtn" type="button">PRESS: ON</button>
+    </div>
+
+    <main class="broadsheet pw-paper-sheet">
+      <div class="kicker">PLATE 01 · MECHANICAL TYPEPRESS &amp; PROCEDURAL COTTON SUBSTRATE SPECIMEN</div>
+      <h1 class="masthead pw-ink-bleed"><em>Weimar</em> <strong>PRESSWORK</strong></h1>
+      <hr class="pw-deboss-rule" />
+
+      <div class="grid">
+        <section class="specimen">
+          <div class="kicker">01 · LETTERPRESS PLATEN</div>
+          <div class="specimen-title pw-ink-letterpress">HEIDELBERG PLATEN</div>
+          <p class="meta">Top micro-deboss shadow + sunlit lower paper-rim highlight + fine cellulose edge wicking.</p>
+        </section>
+
+        <section class="specimen">
+          <div class="kicker">02 · CAPILLARY INK BLEED</div>
+          <div class="specimen-title pw-ink-bleed">WET CARBON INK</div>
+          <p class="meta">Organic rag-fiber capillary feathering beneath a crisp pressed carbon ink core.</p>
+        </section>
+
+        <section class="specimen">
+          <div class="kicker">03 · BAVARIAN STONE LITHOGRAPH</div>
+          <div class="specimen-num pw-ink-lithograph">$5.14M</div>
+          <p class="meta">Oil-based tusche ink pulled off grained limestone with micro paper-tooth show-through.</p>
+        </section>
+
+        <section class="specimen">
+          <div class="kicker">04 · CONSTRUCTIVIST WOODBLOCK</div>
+          <div class="specimen-title pw-ink-woodblock">BAUHAUS 1923</div>
+          <p class="meta">Anisotropic horizontal woodgrain micro-voids &amp; carved linocut ink pressure.</p>
+        </section>
+
+        <section class="specimen">
+          <div class="kicker">05 · RISOGRAPH OVERPRINT</div>
+          <div class="specimen-title pw-ink-risograph">DUAL DRUM</div>
+          <p class="meta">Slight vermilion secondary drum misregistration + soy-ink halftone grain.</p>
+        </section>
+
+        <section class="specimen">
+          <div class="kicker">06 · PRESSROOM STAMP</div>
+          <div style="margin: 14px 0;"><span class="stamp-badge pw-ink-stamp">VERIFIED ARCHIVAL PROOF</span></div>
+          <p class="meta">Porous rubber/metal folio stamp with organic ink voids &amp; compressed border rim.</p>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script type="module">
+    import { mountPresswork } from "../dist/index.js";
+
+    let enabled = true;
+    const stockEl = document.getElementById("stock");
+    const polEl = document.getElementById("polarity");
+    const pInt = document.getElementById("paperInt");
+    const iInt = document.getElementById("inkInt");
+    const toggleBtn = document.getElementById("toggleBtn");
+
+    const press = mountPresswork({
+      stock: stockEl.value,
+      polarity: polEl.value,
+      paperIntensity: Number(pInt.value),
+      inkIntensity: Number(iInt.value),
+    });
+
+    const sync = () => {
+      const stock = stockEl.value;
+      const polarity = stock === "darkroom-litho" ? "dark" : polEl.value;
+      polEl.value = polarity;
+      press.update({
+        stock,
+        polarity,
+        enabled,
+        paperIntensity: Number(pInt.value),
+        inkIntensity: Number(iInt.value),
+        bgColor: polarity === "dark" ? "#141311" : undefined,
+        surfaceColor: polarity === "dark" ? "#1D1B18" : undefined,
+      });
+      toggleBtn.textContent = enabled ? "PRESS: ON" : "PRESS: OFF";
+    };
+
+    stockEl.addEventListener("change", sync);
+    polEl.addEventListener("change", sync);
+    pInt.addEventListener("input", sync);
+    iInt.addEventListener("input", sync);
+    toggleBtn.addEventListener("click", () => { enabled = !enabled; sync(); });
+  </script>
+</body>
+</html>

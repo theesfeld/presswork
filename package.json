@@ -1,0 +1,74 @@
+{
+  "name": "@theesfeld/presswork",
+  "version": "0.1.0",
+  "description": "Physically-based procedural paper substrates & mechanical printmaking shaders (letterpress, ink bleed, stone lithography, woodblock, risograph) for the web.",
+  "license": "MIT",
+  "author": "TJ Theesfeld",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/theesfeld/presswork.git"
+  },
+  "homepage": "https://github.com/theesfeld/presswork#readme",
+  "keywords": [
+    "letterpress",
+    "lithograph",
+    "ink-bleed",
+    "paper-texture",
+    "procedural-texture",
+    "webgl",
+    "glsl",
+    "svg-filters",
+    "printmaking",
+    "shader",
+    "react",
+    "typography",
+    "design-system"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "./dist/styles.css",
+    "./src/styles.css"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./react": {
+      "types": "./dist/react/index.d.ts",
+      "import": "./dist/react/index.js"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./glsl": {
+      "types": "./dist/glsl.d.ts",
+      "import": "./dist/glsl.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "peerDependencies": {
+    "react": ">=18.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.0",
+    "react": "^19.1.0",
+    "typescript": "^5.8.3"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && cp src/styles.css dist/styles.css",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.mjs",
+    "verify": "npm run typecheck && npm run build && npm test"
+  }
+}

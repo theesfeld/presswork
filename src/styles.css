@@ -1,0 +1,178 @@
+/* ==========================================================================
+   @theesfeld/presswork — Physically-Based Paper & Mechanical Printmaking CSS
+   Drop-in utility layer usable in React, Vue, Svelte, Next.js, or plain HTML.
+   ========================================================================== */
+
+:root {
+  --pw-paper-bg: none;
+  --pw-paper-surface: none;
+  --pw-paper-spine: none;
+  --pw-tile-size: 320px;
+  --pw-surface-tile-size: 320px;
+  --pw-spine-tile-size: 240px;
+  --pw-ink-letterpress: none;
+  --pw-ink-bleed: none;
+  --pw-ink-lithograph: none;
+  --pw-ink-woodblock: none;
+  --pw-ink-stamp: none;
+  --pw-ink-risograph: none;
+  --pw-ink-etch: none;
+}
+
+/* --------------------------------------------------------------------------
+   1. Seamless Procedural Paper Substrates
+   -------------------------------------------------------------------------- */
+.pw-paper-canvas {
+  background-image: var(--pw-paper-bg);
+  background-repeat: repeat;
+  background-size: var(--pw-tile-size) var(--pw-tile-size);
+}
+
+.pw-paper-surface {
+  background-image: var(--pw-paper-surface);
+  background-repeat: repeat;
+  background-size: var(--pw-surface-tile-size) var(--pw-surface-tile-size);
+}
+
+.pw-paper-spine {
+  background-image: var(--pw-paper-spine);
+  background-repeat: repeat;
+  background-size: var(--pw-spine-tile-size) var(--pw-spine-tile-size);
+}
+
+/* Subtle archival sheet edge patina (inner vignette of physical cotton broadsheet) */
+.pw-paper-sheet {
+  position: relative;
+  background-image: var(--pw-paper-surface);
+  background-repeat: repeat;
+  background-size: var(--pw-surface-tile-size) var(--pw-surface-tile-size);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 253, 247, 0.72),
+    inset 0 -1px 0 rgba(52, 44, 32, 0.14);
+}
+
+[data-presswork-polarity="dark"] .pw-paper-sheet,
+.pw-paper-sheet[data-presswork-polarity="dark"] {
+  box-shadow:
+    inset 0 1px 0 rgba(239, 233, 220, 0.08),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.42);
+}
+
+/* --------------------------------------------------------------------------
+   2. Mechanical Printmaking Ink Shaders (GPU SVG Filter Pipeline)
+   -------------------------------------------------------------------------- */
+.pw-ink-letterpress {
+  filter: var(--pw-ink-letterpress);
+  -webkit-font-smoothing: antialiased;
+}
+
+.pw-ink-bleed {
+  filter: var(--pw-ink-bleed);
+  -webkit-font-smoothing: antialiased;
+}
+
+.pw-ink-lithograph {
+  filter: var(--pw-ink-lithograph);
+  -webkit-font-smoothing: antialiased;
+}
+
+.pw-ink-woodblock {
+  filter: var(--pw-ink-woodblock);
+}
+
+.pw-ink-stamp {
+  filter: var(--pw-ink-stamp);
+  display: inline-block;
+}
+
+.pw-ink-risograph {
+  filter: var(--pw-ink-risograph);
+}
+
+.pw-ink-etch {
+  filter: var(--pw-ink-etch);
+}
+
+/* Letterpress debossed horizontal rule (pressed metal brass rule into cotton paper) */
+.pw-deboss-rule {
+  border: 0;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.72;
+  box-shadow: 0 1px 0 rgba(255, 253, 247, 0.78);
+}
+
+[data-presswork-polarity="dark"] .pw-deboss-rule,
+.pw-deboss-rule[data-presswork-polarity="dark"] {
+  box-shadow:
+    0 1px 0 rgba(239, 233, 220, 0.12),
+    0 -1px 0 rgba(0, 0, 0, 0.55);
+}
+
+/* --------------------------------------------------------------------------
+   3. Clean Off-State, Forced-Colors & Print Media Accessibility Guards
+   -------------------------------------------------------------------------- */
+[data-presswork="off"] .pw-paper-canvas,
+[data-presswork="off"] .pw-paper-surface,
+[data-presswork="off"] .pw-paper-spine,
+[data-presswork="off"] .pw-paper-sheet,
+.pw-paper-canvas[data-presswork="off"],
+.pw-paper-surface[data-presswork="off"],
+.pw-paper-spine[data-presswork="off"],
+.pw-paper-sheet[data-presswork="off"] {
+  background-image: none !important;
+}
+
+[data-presswork="off"] .pw-ink-letterpress,
+[data-presswork="off"] .pw-ink-bleed,
+[data-presswork="off"] .pw-ink-lithograph,
+[data-presswork="off"] .pw-ink-woodblock,
+[data-presswork="off"] .pw-ink-stamp,
+[data-presswork="off"] .pw-ink-risograph,
+[data-presswork="off"] .pw-ink-etch {
+  filter: none !important;
+}
+
+@media (forced-colors: active) {
+  .pw-paper-canvas,
+  .pw-paper-surface,
+  .pw-paper-spine,
+  .pw-paper-sheet {
+    background-image: none !important;
+    box-shadow: none !important;
+  }
+  .pw-deboss-rule {
+    box-shadow: none !important;
+  }
+  .pw-ink-letterpress,
+  .pw-ink-bleed,
+  .pw-ink-lithograph,
+  .pw-ink-woodblock,
+  .pw-ink-stamp,
+  .pw-ink-risograph,
+  .pw-ink-etch {
+    filter: none !important;
+  }
+}
+
+@media print {
+  .pw-paper-canvas,
+  .pw-paper-surface,
+  .pw-paper-spine,
+  .pw-paper-sheet {
+    background-image: none !important;
+    box-shadow: none !important;
+  }
+  .pw-deboss-rule {
+    box-shadow: none !important;
+  }
+  .pw-ink-letterpress,
+  .pw-ink-bleed,
+  .pw-ink-lithograph,
+  .pw-ink-woodblock,
+  .pw-ink-stamp,
+  .pw-ink-risograph,
+  .pw-ink-etch {
+    filter: none !important;
+  }
+}
