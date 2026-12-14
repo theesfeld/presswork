@@ -45,24 +45,29 @@ export function buildAnalogInkFilterMarkup(filterId, params) {
     const bleedOp = clamp(params.bleedOpacity, 0, 0.85);
     const toothFreq = clamp(params.toothFreq, 0.06, 0.24);
     const tooth = clamp(params.toothStrength, 0, 1);
+    // Distress (0 = crisp freshly inked proof, 0.18 = subtle museum tooth, 0.7+ = vintage dry-brayer grunge)
+    const distress = clamp(params.distress ?? tooth * 0.36, 0, 1);
     const deboss = clamp(params.debossOffset, 0, 1.5);
     const visc = clamp(params.viscosity, 0, 1);
     const roller = clamp(params.rollerVariation, 0, 1);
     // 1. Reaction-Diffusion Capillary Ink-Gain & Micro-Fibrous Edge Absorption (ZERO pixel shift!)
-    const spreadRadius = clamp(0.22 + bleedStd * 0.42 + edgeScale * 0.14, 0.18, 0.72);
-    const pigmentBlur = clamp(spreadRadius * 0.72, 0.16, 0.48);
-    const wickStrength = clamp(0.18 + edgeScale * 0.22 + bleedOp * 0.32, 0.12, 0.56);
+    const spreadRadius = clamp(0.20 + bleedStd * 0.36 + edgeScale * 0.11, 0.16, 0.62);
+    const pigmentBlur = clamp(spreadRadius * 0.72, 0.14, 0.42);
+    const wickStrength = clamp(0.14 + edgeScale * 0.18 + bleedOp * 0.28, 0.10, 0.48);
     const wickBase = 1.0 - wickStrength * 0.46;
-    const rampSlope = clamp(2.4 + visc * 1.15, 2.2, 3.6);
+    const rampSlope = clamp(2.45 + visc * 1.15, 2.2, 3.6);
     const rampIntercept = -(rampSlope * 0.48 - 0.5);
-    // 2. Real Paper Texture Breaking Through Ink Interior (clearly visible cotton valleys & dry-ink salting!)
-    // Higher `tooth` -> deeper paper grain shows through the interior of every stroke while outer squash ring stays rich
-    const toothSlope = fmt(0.55 + tooth * 1.55);
-    const toothIntercept = fmt(clamp(0.88 - tooth * 0.92, -0.18, 0.82));
-    // 3. Letterpress Ink-Squeeze Perimeter Bead ("Squash Ring") — richer darker outer rim, textured slightly lighter core
-    const beadCoreBlur = fmt(0.85 + visc * 0.55);
-    const coreKeep = fmt(clamp(0.92 - tooth * 0.26 - visc * 0.08, 0.62, 0.92));
-    const beadBoost = fmt(clamp(0.75 + visc * 0.55, 0.65, 1.35));
+    // 2. Variable Ink Distress & Paper Texture Inside Strokes
+    //    - distress = 0.00 -> rich velvety 92%..100% solid ink (subtle micro-tonality, ZERO white holes)
+    //    - distress = 0.18 -> freshly-pulled museum letterpress (84%..99% natural paper-tooth richness)
+    //    - distress = 0.75 -> vintage dry-brayer / woodblock / stamp (42%..96% organic cotton salting)
+    const effDistress = clamp(distress * 0.85 + tooth * 0.18, 0, 1);
+    const toothSlope = fmt(0.22 + effDistress * 1.48);
+    const toothIntercept = fmt(clamp(0.94 - effDistress * 0.96, -0.14, 0.92));
+    // 3. Letterpress Ink-Squeeze Perimeter Bead ("Squash Ring") — richer darker outer rim, velvety textured core
+    const beadCoreBlur = fmt(0.80 + visc * 0.50);
+    const coreKeep = fmt(clamp(0.96 - effDistress * 0.22 - visc * 0.05, 0.68, 0.96));
+    const beadBoost = fmt(clamp(0.65 + visc * 0.55, 0.55, 1.25));
     // 4. Low-frequency uneven brayer / cylinder press-roller transfer across lines
     const rollerSlope = fmt(0.28 * roller);
     const rollerIntercept = fmt(1.0 - 0.14 * roller);
@@ -220,6 +225,7 @@ export function resolveCustomInkParams(params, defaults) {
     const bleedNorm = clamp(params.bleed ?? (inkProfile ? inkProfile.defaultBleed : recipe.bleedOpacity * 1.45), 0, 1);
     const pressureNorm = clamp(params.pressure ?? recipe.debossOffset / 0.95, 0, 1);
     const toothNorm = clamp(params.tooth ?? inkProfile?.defaultTooth ?? recipe.toothStrength, 0, 1);
+    const distressNorm = clamp(params.distress ?? toothNorm * 0.36, 0, 1);
     const rollerNorm = clamp(params.rollerVariation ?? recipe.rollerVariation, 0, 1);
     const roughNorm = clamp(params.roughness ?? recipe.edgeScale / 1.4, 0, 1);
     const seed = Math.abs(Math.round(params.seed ?? defaults.seed)) % 9999;
@@ -230,6 +236,7 @@ export function resolveCustomInkParams(params, defaults) {
         bleedOpacity: clamp((0.12 + bleedNorm * 0.56) * viscBleedFactor * k, 0, 0.82),
         toothFreq: recipe.toothFreq,
         toothStrength: clamp(toothNorm * k, 0, 0.98),
+        distress: clamp(distressNorm * k, 0, 1),
         debossOffset: pressureNorm * 1.15 * k,
         viscosity,
         rollerVariation: clamp(rollerNorm * k, 0, 1),
@@ -252,6 +259,7 @@ export function resolveCustomInkParams(params, defaults) {
         q(bleedNorm),
         q(pressureNorm),
         q(toothNorm),
+        q(distressNorm),
         q(rollerNorm),
         q(roughNorm),
         q(k),
@@ -288,6 +296,18 @@ export function buildInkShaderDefsMarkup(options = {}) {
         "risograph",
         "copperplate",
     ];
+    // Clean fresh museum press by default (~0.10..0.22); expressive dry-brayer reserved for woodblock/stamp
+    const defaultDistress = {
+        "body-press": 0.08,
+        letterpress: 0.16,
+        "ink-bleed": 0.18,
+        "colored-ink": 0.20,
+        lithograph: 0.34,
+        woodblock: 0.62,
+        "rubber-stamp": 0.68,
+        risograph: 0.28,
+        copperplate: 0.12,
+    };
     const filters = effects
         .map((effect, idx) => {
         const r = INK_SHADERS[effect];
@@ -298,6 +318,7 @@ export function buildInkShaderDefsMarkup(options = {}) {
             bleedOpacity: r.bleedOpacity * k,
             toothFreq: r.toothFreq,
             toothStrength: clamp(r.toothStrength * k, 0, 0.98),
+            distress: clamp(defaultDistress[effect] * k, 0, 1),
             debossOffset: r.debossOffset * k,
             viscosity: r.viscosity,
             rollerVariation: clamp(r.rollerVariation * k, 0, 1),

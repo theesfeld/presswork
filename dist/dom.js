@@ -58,13 +58,84 @@ function parseOptNum(raw) {
     const n = Number(raw);
     return Number.isFinite(n) ? n : undefined;
 }
+function hashStr(str, seed) {
+    let h = (2166136261 ^ seed) >>> 0;
+    for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+}
 /**
- * Framework-agnostic DOM controller for `@theesfeld/presswork` v0.3.0.
+ * Simulates hand-set movable metal type locked into a press chase:
+ * gives each glyph deterministic sub-pixel baseline bounce (`±0.55px`),
+ * plumb micro-tilt (`±0.48deg`), and subtle per-sort ink weight variation (`0.91..1.00`),
+ * eliminating sterile mathematical digital alignment while preserving full screen-reader
+ * accessibility via `aria-label`.
+ */
+export function applyMovableType(el, opts = {}) {
+    if (typeof document === "undefined")
+        return;
+    if (el.dataset.pwMovableApplied === "1")
+        return;
+    const jitter = Math.max(0, Math.min(2.5, opts.jitter ?? 1.0));
+    if (jitter <= 0)
+        return;
+    const fullText = el.textContent ?? "";
+    if (!fullText.trim())
+        return;
+    if (!el.getAttribute("aria-label")) {
+        el.setAttribute("aria-label", fullText.trim());
+    }
+    let s = hashStr(fullText, opts.seed ?? 1450);
+    const nextRand = () => {
+        s ^= s << 13;
+        s ^= s >>> 17;
+        s ^= s << 5;
+        return (s >>> 0) / 4294967296;
+    };
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    const textNodes = [];
+    let node = walker.nextNode();
+    while (node) {
+        if (node.nodeValue && node.nodeValue.trim().length > 0) {
+            textNodes.push(node);
+        }
+        node = walker.nextNode();
+    }
+    for (const tn of textNodes) {
+        const str = tn.nodeValue ?? "";
+        const frag = document.createDocumentFragment();
+        for (let i = 0; i < str.length; i++) {
+            const ch = str[i];
+            if (/\s/.test(ch)) {
+                frag.appendChild(document.createTextNode(ch));
+                continue;
+            }
+            const dy = ((nextRand() - 0.5) * 1.15 * jitter).toFixed(2);
+            const dx = ((nextRand() - 0.5) * 0.35 * jitter).toFixed(2);
+            const rot = ((nextRand() - 0.5) * 0.96 * jitter).toFixed(2);
+            const op = (1.0 - nextRand() * 0.085 * Math.min(jitter, 1.3)).toFixed(3);
+            const span = document.createElement("span");
+            span.className = "pw-sort";
+            span.setAttribute("aria-hidden", "true");
+            span.textContent = ch;
+            span.style.display = "inline-block";
+            span.style.transform = `translate(${dx}px, ${dy}px) rotate(${rot}deg)`;
+            span.style.opacity = op;
+            frag.appendChild(span);
+        }
+        tn.parentNode?.replaceChild(frag, tn);
+    }
+    el.dataset.pwMovableApplied = "1";
+}
+/**
+ * Framework-agnostic DOM controller for `@theesfeld/presswork` v0.6.0.
  *
- * Synthesizes 100% NON-REPEATING full-sheet archival paper substrates (ZERO tiling!),
- * mounts the zero-footprint sub-Nyquist analog SVG printmaking shader plate (including
- * hot-metal `body-press` text + per-element `viscosity`/`bleed`/`pressure`/`tooth`/`inkType`
- * compiler), and binds CSS custom properties onto `target` (`<html>` by default).
+ * Synthesizes 100% NON-REPEATING 1:1 full-sheet photographic archival paper substrates,
+ * mounts the paper-coupled `<feImage>` SVG printmaking shader plate (including `body-press`,
+ * variable `distress`, `viscosity`, `bleed`, `pressure`, `tooth`, `inkType`, and hand-set
+ * `movable` sort micro-jitter), and binds CSS custom properties onto `target`.
  */
 export function mountPresswork(initial = {}) {
     const target = initial.target ?? (typeof document !== "undefined" ? document.documentElement : null);
@@ -107,12 +178,27 @@ export function mountPresswork(initial = {}) {
         const scope = root ?? target ?? document;
         if (!scope || typeof scope.querySelectorAll !== "function")
             return;
-        const nodes = scope.querySelectorAll("[data-pw-bleed], [data-pw-viscosity], [data-pw-pressure], [data-pw-tooth], [data-pw-ink-type], [data-pw-roller], [data-pw-roughness]");
+        const nodes = scope.querySelectorAll("[data-pw-bleed], [data-pw-viscosity], [data-pw-pressure], [data-pw-tooth], [data-pw-distress], [data-pw-ink-type], [data-pw-roller], [data-pw-roughness], [data-pw-movable]");
         nodes.forEach((el) => {
             if (!config.enabled) {
                 el.style.removeProperty("--pw-custom-ink");
                 return;
             }
+            const movableAttr = el.getAttribute("data-pw-movable");
+            if (movableAttr !== null && movableAttr !== "false" && movableAttr !== "0") {
+                const j = movableAttr === "" || movableAttr === "true" ? 1.0 : parseOptNum(movableAttr) ?? 1.0;
+                applyMovableType(el, { jitter: j, seed: parseOptNum(el.getAttribute("data-pw-seed")) ?? config.seed });
+            }
+            const hasInkVars = el.hasAttribute("data-pw-bleed") ||
+                el.hasAttribute("data-pw-viscosity") ||
+                el.hasAttribute("data-pw-pressure") ||
+                el.hasAttribute("data-pw-tooth") ||
+                el.hasAttribute("data-pw-distress") ||
+                el.hasAttribute("data-pw-ink-type") ||
+                el.hasAttribute("data-pw-roller") ||
+                el.hasAttribute("data-pw-roughness");
+            if (!hasInkVars)
+                return;
             const effectAttr = el.getAttribute("data-pw-ink");
             const inkTypeAttr = el.getAttribute("data-pw-ink-type");
             const binding = compileInk({
@@ -122,6 +208,7 @@ export function mountPresswork(initial = {}) {
                 bleed: parseOptNum(el.getAttribute("data-pw-bleed")),
                 pressure: parseOptNum(el.getAttribute("data-pw-pressure")),
                 tooth: parseOptNum(el.getAttribute("data-pw-tooth")),
+                distress: parseOptNum(el.getAttribute("data-pw-distress")),
                 rollerVariation: parseOptNum(el.getAttribute("data-pw-roller")),
                 roughness: parseOptNum(el.getAttribute("data-pw-roughness")),
                 seed: parseOptNum(el.getAttribute("data-pw-seed")),

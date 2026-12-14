@@ -168,15 +168,16 @@ const INK_CLASS = {
 /**
  * Wraps ANY heading, paragraph, body content block, or graphic in a physically-calibrated
  * mechanical printmaking ink shader with optional per-element `inkType`, `viscosity`,
- * `bleed`, `pressure`, `tooth`, `rollerVariation`, and `roughness` controls!
+ * `bleed`, `pressure`, `tooth`, `distress`, `movable`, `rollerVariation`, and `roughness` controls!
  */
-export const PressText = forwardRef(function PressText({ effect = "letterpress", as = "span", inkType, viscosity, bleed, pressure, tooth, rollerVariation, roughness, seed, className = "", style, children, ...rest }, ref) {
+export const PressText = forwardRef(function PressText({ effect = "letterpress", as = "span", inkType, viscosity, bleed, pressure, tooth, distress, movable, rollerVariation, roughness, seed, className = "", style, children, ...rest }, ref) {
     const pw = usePresswork();
     const hasCustomVars = inkType !== undefined ||
         viscosity !== undefined ||
         bleed !== undefined ||
         pressure !== undefined ||
         tooth !== undefined ||
+        distress !== undefined ||
         rollerVariation !== undefined ||
         roughness !== undefined ||
         seed !== undefined;
@@ -190,11 +191,12 @@ export const PressText = forwardRef(function PressText({ effect = "letterpress",
             bleed,
             pressure,
             tooth,
+            distress,
             rollerVariation,
             roughness,
             seed,
         });
-    }, [pw, hasCustomVars, effect, inkType, viscosity, bleed, pressure, tooth, rollerVariation, roughness, seed]);
+    }, [pw, hasCustomVars, effect, inkType, viscosity, bleed, pressure, tooth, distress, rollerVariation, roughness, seed]);
     const inkCls = hasCustomVars ? "" : INK_CLASS[effect] ?? "";
     const mergedStyle = compiled
         ? {
@@ -204,8 +206,10 @@ export const PressText = forwardRef(function PressText({ effect = "letterpress",
             mixBlendMode: compiled.blendMode,
         }
         : style;
+    const movableAttr = movable === true ? "1" : typeof movable === "number" && movable > 0 ? String(movable) : undefined;
     return React.createElement(as, {
         ...rest,
+        ...(movableAttr ? { "data-pw-movable": movableAttr } : {}),
         ref,
         style: mergedStyle,
         className: `${inkCls}${className ? ` ${className}` : ""}`.trim(),

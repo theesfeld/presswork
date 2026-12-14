@@ -53,6 +53,8 @@ export interface CustomInkParams {
   pressure?: number;
   /** Paper-tooth micro-grain visibility inside ink strokes (0.0 = smooth hot-press .. 1.0 = heavy grained stone/wood). */
   tooth?: number;
+  /** Ink distress / dry-brayer breakup (0.0 = rich freshly-pulled museum proof .. 1.0 = heavily distressed antique print, default ~0.18). */
+  distress?: number;
   /** Uneven mechanical brayer / inking-roller tonal variation across lines (0.0 = uniform .. 1.0 = expressive hand-inked). */
   rollerVariation?: number;
   /** Organic movable-type edge roughness (0.0 = crisp .. 1.0 = worn metal/wood sort). */

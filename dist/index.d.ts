@@ -11,5 +11,5 @@ export { FULLSCREEN_VERTEX_SHADER_GLSL300, PAPER_FRAGMENT_SHADER_GLSL300 } from 
 export { clearPaperTileCache, getPaperStockRecipe, synthesizeFullSheetPaper, synthesizeFullSheetScanOverprint, synthesizeOverprintGrainTile, synthesizePaperInkMap, synthesizePaperTile, synthesizeSheetMacroOverlay, } from "./paperEngine.js";
 export { buildAnalogInkFilterMarkup, buildInkShaderDefsMarkup, getInkFilterUrl, resolveCustomInkParams, sanitizeFilterPrefix, upsertCustomInkFilter, upsertInkShaderSvgPlate, } from "./inkShaders.js";
 export type { InkShaderPlateOptions } from "./inkShaders.js";
-export { mountPresswork } from "./dom.js";
+export { applyMovableType, mountPresswork } from "./dom.js";
 //# sourceMappingURL=index.d.ts.map

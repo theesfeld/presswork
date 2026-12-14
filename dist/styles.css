@@ -173,7 +173,20 @@
   height: 1px;
   background: currentColor;
   opacity: 0.72;
+  filter: var(--pw-ink-letterpress);
+  transform: rotate(-0.08deg);
   box-shadow: 0 1px 0 rgba(255, 253, 247, 0.78);
+}
+
+/* Natural flatbed-scanner sheet micro-skew (breaks sterile 0.000deg computer alignment) */
+.pw-scan-skew {
+  transform: rotate(-0.14deg);
+  transform-origin: center center;
+}
+
+.pw-sort {
+  display: inline-block;
+  will-change: transform;
 }
 
 [data-presswork-polarity="dark"] .pw-deboss-rule,

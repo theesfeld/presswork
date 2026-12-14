@@ -43,7 +43,9 @@
 | `viscosity` | `0.0` (watery) .. `1.0` (stiff linseed) | Low = fluid capillary spread; High = crisp edge + dense perimeter ink-squeeze ring |
 | `bleed` | `0.0` (dry proof) .. `1.0` (heavy wet) | Organic capillary wicking into 1:1 cotton rag fibers |
 | `pressure` | `0.0` (flat litho) .. `1.0` (heavy platen) | Physical 3D indentation: inner cavity shadow + sunlit cotton ridge + compression dip |
-| `tooth` | `0.0` (hot-press) .. `1.0` (heavy stone) | Real 1:1 paper valleys & dry-ink salting breaking through ink strokes |
+| `tooth` | `0.0` (hot-press) .. `1.0` (heavy stone) | Paper-valley contact coupling inside ink strokes |
+| `distress` | `0.0` (fresh museum proof) .. `1.0` (antique grunge) | Controls ink saturation vs dry-brayer breakup (default `~0.16` = rich freshly pulled proof) |
+| `movable` | `boolean` or `0.5`..`2.0` (`data-pw-movable`) | Hand-set lead sort baseline bounce (`±0.5px`), micro-tilt (`±0.45°`) & per-sort ink weight |
 | `rollerVariation` | `0.0` .. `1.0` | Authentic low-frequency uneven brayer / cylinder inking across lines of type |
 | `roughness` | `0.0` .. `1.0` | Fibrous capillary edge micro-absorption along cotton paper grain |
 
@@ -53,7 +55,7 @@
 
 ### Install
 ```bash
-npm install --allow-git=all github:theesfeld/presswork#v0.5.0
+npm install --allow-git=all github:theesfeld/presswork#v0.6.0
 ```
 
 ### React 18 / React 19 / Next.js App Router (`"use client"`)

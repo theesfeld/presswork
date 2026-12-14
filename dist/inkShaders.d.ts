@@ -38,6 +38,7 @@ export declare function buildAnalogInkFilterMarkup(filterId: string, params: {
     bleedOpacity: number;
     toothFreq: number;
     toothStrength: number;
+    distress?: number;
     debossOffset: number;
     viscosity: number;
     rollerVariation: number;

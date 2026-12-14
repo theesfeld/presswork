@@ -9,5 +9,5 @@ export { mulberry32, periodicFbm2D, periodicGradientNoise2D, periodicHash2, peri
 export { FULLSCREEN_VERTEX_SHADER_GLSL300, PAPER_FRAGMENT_SHADER_GLSL300 } from "./glsl.js";
 export { clearPaperTileCache, getPaperStockRecipe, synthesizeFullSheetPaper, synthesizeFullSheetScanOverprint, synthesizeOverprintGrainTile, synthesizePaperInkMap, synthesizePaperTile, synthesizeSheetMacroOverlay, } from "./paperEngine.js";
 export { buildAnalogInkFilterMarkup, buildInkShaderDefsMarkup, getInkFilterUrl, resolveCustomInkParams, sanitizeFilterPrefix, upsertCustomInkFilter, upsertInkShaderSvgPlate, } from "./inkShaders.js";
-export { mountPresswork } from "./dom.js";
+export { applyMovableType, mountPresswork } from "./dom.js";
 //# sourceMappingURL=index.js.map

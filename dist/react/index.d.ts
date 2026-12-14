@@ -40,6 +40,10 @@ export interface PressTextProps extends React.HTMLAttributes<HTMLElement> {
     pressure?: number;
     /** Smooth paper-valley tooth inside strokes (0.0 smooth .. 1.0 heavy grained stone/wood). */
     tooth?: number;
+    /** Variable ink distress / dry-brayer breakup (0.0 clean freshly inked museum proof .. 1.0 heavily distressed antique print). */
+    distress?: number;
+    /** Optional hand-set movable-type lead-sort micro-bounce & plumb tilt (true or 0.5..2.0 multiplier). */
+    movable?: boolean | number;
     /** Uneven brayer / press-roller tonal variation across lines (0.0 .. 1.0). */
     rollerVariation?: number;
     /** Movable-type edge organic roughness (0.0 .. 1.0). */
@@ -50,7 +54,7 @@ export interface PressTextProps extends React.HTMLAttributes<HTMLElement> {
 /**
  * Wraps ANY heading, paragraph, body content block, or graphic in a physically-calibrated
  * mechanical printmaking ink shader with optional per-element `inkType`, `viscosity`,
- * `bleed`, `pressure`, `tooth`, `rollerVariation`, and `roughness` controls!
+ * `bleed`, `pressure`, `tooth`, `distress`, `movable`, `rollerVariation`, and `roughness` controls!
  */
 export declare const PressText: React.ForwardRefExoticComponent<PressTextProps & React.RefAttributes<HTMLElement>>;
 /** Semantic alias for wrapping multi-paragraph body content or sections in per-element ink shaders. */

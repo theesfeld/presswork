@@ -244,6 +244,10 @@ export interface PressTextProps extends React.HTMLAttributes<HTMLElement> {
   pressure?: number;
   /** Smooth paper-valley tooth inside strokes (0.0 smooth .. 1.0 heavy grained stone/wood). */
   tooth?: number;
+  /** Variable ink distress / dry-brayer breakup (0.0 clean freshly inked museum proof .. 1.0 heavily distressed antique print). */
+  distress?: number;
+  /** Optional hand-set movable-type lead-sort micro-bounce & plumb tilt (true or 0.5..2.0 multiplier). */
+  movable?: boolean | number;
   /** Uneven brayer / press-roller tonal variation across lines (0.0 .. 1.0). */
   rollerVariation?: number;
   /** Movable-type edge organic roughness (0.0 .. 1.0). */
@@ -255,7 +259,7 @@ export interface PressTextProps extends React.HTMLAttributes<HTMLElement> {
 /**
  * Wraps ANY heading, paragraph, body content block, or graphic in a physically-calibrated
  * mechanical printmaking ink shader with optional per-element `inkType`, `viscosity`,
- * `bleed`, `pressure`, `tooth`, `rollerVariation`, and `roughness` controls!
+ * `bleed`, `pressure`, `tooth`, `distress`, `movable`, `rollerVariation`, and `roughness` controls!
  */
 export const PressText = forwardRef<HTMLElement, PressTextProps>(function PressText(
   {
@@ -266,6 +270,8 @@ export const PressText = forwardRef<HTMLElement, PressTextProps>(function PressT
     bleed,
     pressure,
     tooth,
+    distress,
+    movable,
     rollerVariation,
     roughness,
     seed,
@@ -283,6 +289,7 @@ export const PressText = forwardRef<HTMLElement, PressTextProps>(function PressT
     bleed !== undefined ||
     pressure !== undefined ||
     tooth !== undefined ||
+    distress !== undefined ||
     rollerVariation !== undefined ||
     roughness !== undefined ||
     seed !== undefined;
@@ -296,11 +303,12 @@ export const PressText = forwardRef<HTMLElement, PressTextProps>(function PressT
       bleed,
       pressure,
       tooth,
+      distress,
       rollerVariation,
       roughness,
       seed,
     });
-  }, [pw, hasCustomVars, effect, inkType, viscosity, bleed, pressure, tooth, rollerVariation, roughness, seed]);
+  }, [pw, hasCustomVars, effect, inkType, viscosity, bleed, pressure, tooth, distress, rollerVariation, roughness, seed]);
 
   const inkCls = hasCustomVars ? "" : INK_CLASS[effect] ?? "";
   const mergedStyle: React.CSSProperties | undefined = compiled
@@ -312,10 +320,14 @@ export const PressText = forwardRef<HTMLElement, PressTextProps>(function PressT
       }
     : style;
 
+  const movableAttr =
+    movable === true ? "1" : typeof movable === "number" && movable > 0 ? String(movable) : undefined;
+
   return React.createElement(
     as,
     {
       ...rest,
+      ...(movableAttr ? { "data-pw-movable": movableAttr } : {}),
       ref,
       style: mergedStyle,
       className: `${inkCls}${className ? ` ${className}` : ""}`.trim(),
