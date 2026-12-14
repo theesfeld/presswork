@@ -1,6 +1,6 @@
 {
   "name": "@theesfeld/presswork",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "True non-repeating photorealistic scanned-paper substrates & per-element viscosity/bleed/pressure mechanical printmaking shaders (headlines, body type, mineral inks, letterpress, lithograph, woodblock, risograph) for the web.",
   "license": "MIT",
   "author": "TJ Theesfeld",

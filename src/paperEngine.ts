@@ -79,10 +79,21 @@ function getSharedWebGL2(): SharedGlPipeline | null {
     stencil: false,
     preserveDrawingBuffer: true,
     powerPreference: "low-power",
+    failIfMajorPerformanceCaveat: true,
   });
   if (!gl) {
     webglUnavailable = true;
     return null;
+  }
+
+  // Extra guard: if a browser still hands back a software rasterizer, use our fast Canvas2D bicubic path
+  const dbg = gl.getExtension("WEBGL_debug_renderer_info");
+  if (dbg) {
+    const renderer = String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) ?? "");
+    if (/swiftshader|llvmpipe|software|basic render driver/i.test(renderer)) {
+      webglUnavailable = true;
+      return null;
+    }
   }
 
   const compile = (type: number, source: string): WebGLShader | null => {
@@ -547,15 +558,29 @@ function overlayPhotographicFibersAndPatina(
   ctx.restore();
 }
 
-function encodeCanvas(canvas: HTMLCanvasElement, output: "data-url" | "blob-url"): { url: string; isBlob: boolean } {
+function encodeCanvas(
+  canvas: HTMLCanvasElement,
+  output: "data-url" | "blob-url",
+  hasAlpha = false,
+): { url: string; isBlob: boolean } {
+  let mime = hasAlpha ? "image/png" : "image/webp";
+  let dataUrl = canvas.toDataURL("image/webp", hasAlpha ? 0.88 : 0.90);
+  if (dataUrl.startsWith("data:image/webp")) {
+    mime = "image/webp";
+  } else if (!hasAlpha) {
+    dataUrl = canvas.toDataURL("image/jpeg", 0.91);
+    mime = dataUrl.startsWith("data:image/jpeg") ? "image/jpeg" : "image/png";
+  } else {
+    dataUrl = canvas.toDataURL("image/png");
+    mime = "image/png";
+  }
   if (output === "blob-url" && typeof URL !== "undefined" && typeof URL.createObjectURL === "function") {
-    const dataUrl = canvas.toDataURL("image/png");
     const bin = atob(dataUrl.split(",")[1] ?? "");
     const bytes = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    return { url: URL.createObjectURL(new Blob([bytes], { type: "image/png" })), isBlob: true };
+    return { url: URL.createObjectURL(new Blob([bytes], { type: mime })), isBlob: true };
   }
-  return { url: canvas.toDataURL("image/png"), isBlob: false };
+  return { url: dataUrl, isBlob: false };
 }
 
 function synthesizeInternal(options: SynthesizePaperOptions, aperiodic: boolean): PaperTileResult {
@@ -780,7 +805,7 @@ export function synthesizeFullSheetScanOverprint(options: {
     true,
   );
 
-  const { url, isBlob } = encodeCanvas(canvas, output);
+  const { url, isBlob } = encodeCanvas(canvas, output, true);
   canvas.width = 0;
   canvas.height = 0;
 
