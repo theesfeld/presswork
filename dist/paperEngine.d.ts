@@ -1,17 +1,18 @@
 import type { PaperStock, PaperStockRecipe, PaperTileResult, PressPolarity, SynthesizePaperOptions } from "./types.js";
 /**
- * Synthesizes ONE continuous, 100% NON-REPEATING full-viewport archival paper sheet (`1600x1050` default).
- * ZERO repeating patterns, ZERO tiling seams, ZERO digital repetition anywhere on screen!
+ * Synthesizes ONE continuous, 100% NON-REPEATING full-viewport photographic archival paper sheet.
+ * ZERO fake Perlin crinkling, ZERO cartoon hair strands, ZERO tiling!
  */
 export declare function synthesizeFullSheetPaper(options: SynthesizePaperOptions): PaperTileResult;
 /**
- * Synthesizes a legacy seamless toroidal square tile (when explicit repeating CSS tiles are desired).
+ * Synthesizes a compact square paper patch (optional legacy API).
  */
 export declare function synthesizePaperTile(options: SynthesizePaperOptions): PaperTileResult;
 /**
- * Synthesizes a 100% NON-REPEATING full-sheet transparent-alpha paper-over-ink scan veil (`1440x960`).
- * Placed cleanly over ink, rules, charts, and body text via `mix-blend-mode: multiply` (`soft-light` dark)
- * so EVERY printed pixel absorbs unique cotton fibers & paper-tooth grain with ZERO tiling!
+ * Synthesizes a 100% NON-REPEATING full-sheet 1:1 optical flatbed-scan paper-tooth veil.
+ * Applied gently over ALL rendered content (`mix-blend-mode: multiply` light / `soft-light` dark)
+ * so every border, rule, card, and letter sits physically IN the scanned paper surface!
+ * ZERO cartoon hair strands!
  */
 export declare function synthesizeFullSheetScanOverprint(options: {
     polarity?: PressPolarity;
@@ -25,7 +26,22 @@ export declare function synthesizeFullSheetScanOverprint(options: {
     url: string;
     revoke: () => void;
 };
-/** Backwards-compatible aliases for v0.2.0 consumers. */
+/**
+ * Synthesizes a 1:1 FULL-RESOLUTION stock-matched RGB paper-contact absorption map (`768x512`)
+ * embedded directly into SVG printmaking filters via `<feImage>`.
+ *
+ * Ensures EVERY printed letter, numeral, border, and rule LITERALLY CARRIES THE REAL PAPER TEXTURE:
+ * - **R**: 1:1 Paper surface contact map (cotton valleys = low ink contact -> paper shines through!)
+ * - **G**: 1:1 Fine cotton capillary absorption field (drives organic fibrous ink-edge wicking, ZERO pixel shift!)
+ * - **B**: 1:1 Dry-ink micro-salting peaks (authentic letterpress / woodblock / litho interior paper breakup!)
+ */
+export declare function synthesizePaperInkMap(options: {
+    stock?: PaperStock;
+    seed?: number;
+    width?: number;
+    height?: number;
+}): string;
+/** Backwards-compatible aliases. */
 export declare const synthesizeSheetMacroOverlay: typeof synthesizeFullSheetScanOverprint;
 export declare const synthesizeOverprintGrainTile: (opts: Parameters<typeof synthesizeFullSheetScanOverprint>[0]) => {
     tileCssSize: number;

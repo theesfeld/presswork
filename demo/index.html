@@ -51,9 +51,17 @@
       cursor: pointer;
     }
     .sheet {
-      border-top: 3px double currentColor;
-      border-bottom: 3px double currentColor;
       padding: 34px 40px 38px;
+    }
+    .press-rule-double {
+      height: 5px;
+      border-top: 2px solid currentColor;
+      border-bottom: 1px solid currentColor;
+      filter: var(--pw-ink-letterpress);
+      margin: 0 0 18px;
+    }
+    .press-rule-double.bottom {
+      margin: 26px 0 0;
     }
     .header-meta {
       display: flex;
@@ -64,7 +72,7 @@
       font-size: 10px;
       letter-spacing: 0.14em;
       text-transform: uppercase;
-      opacity: 0.72;
+      opacity: 0.78;
       margin-bottom: 14px;
     }
     .masthead {
@@ -89,8 +97,10 @@
     }
     .rule {
       border: 0;
-      border-top: 1px solid currentColor;
-      opacity: 0.35;
+      height: 2px;
+      background: currentColor;
+      opacity: 0.72;
+      filter: var(--pw-ink-etch);
       margin: 0 0 24px;
     }
     .grid {
@@ -99,8 +109,19 @@
       gap: 28px 30px;
     }
     .specimen {
-      padding-top: 12px;
-      border-top: 1px solid rgba(128, 128, 128, 0.38);
+      padding-top: 0;
+    }
+    .specimen-rule {
+      height: 2px;
+      background: currentColor;
+      opacity: 0.65;
+      filter: var(--pw-ink-letterpress);
+      margin: 0 0 12px;
+    }
+    html[data-presswork-polarity="light"] .press-rule-double,
+    html[data-presswork-polarity="light"] .rule,
+    html[data-presswork-polarity="light"] .specimen-rule {
+      mix-blend-mode: multiply;
     }
     .kicker {
       font-family: 'JetBrains Mono', ui-monospace, monospace;
@@ -184,49 +205,55 @@
     </div>
 
     <main class="sheet">
+      <div class="press-rule-double" aria-hidden="true"></div>
       <div class="header-meta pw-ink-body">
         <span>SPECIMEN SHEET NO. 04 · @THEESFELD/PRESSWORK</span>
-        <span>NON-REPEATING FULL-SHEET PAPER · ZERO-DISPLACEMENT CAPILLARY INK</span>
+        <span>NON-REPEATING FULL-SHEET PAPER · PAPER-COUPLED INK SHADERS</span>
       </div>
-      <h1 class="masthead" data-pw-ink="ink-bleed" data-pw-ink-type="carbon" data-pw-viscosity="0.34" data-pw-bleed="0.70" data-pw-pressure="0.88" data-pw-roller="0.56"><em>Presswork</em> Type Specimen</h1>
+      <h1 class="masthead" data-pw-ink="ink-bleed" data-pw-ink-type="carbon" data-pw-viscosity="0.28" data-pw-bleed="0.78" data-pw-pressure="0.95" data-pw-tooth="0.52" data-pw-roller="0.62"><em>Presswork</em> Type Specimen</h1>
       <p class="lead pw-ink-body">
-        Pulled on a single continuous non-repeating sheet of 300gsm uncoated cotton rag with zero tiling and zero pixel-shifting displacement. Headlines, numerals, mineral pigments, and body copy absorb optically into the paper fibers under physical platen impression and uneven cylinder inking.
+        Pulled on a single continuous non-repeating sheet of 300gsm uncoated cotton rag with zero tiling and zero pixel-shifting displacement. Headlines, numerals, mineral pigments, printed brass rules, and body copy all carry the physical grain of the paper beneath them.
       </p>
       <hr class="rule" />
 
       <div class="grid">
         <section class="specimen">
+          <div class="specimen-rule" aria-hidden="true"></div>
           <div class="kicker pw-ink-body">01 · HEAVY CARBON LETTERPRESS</div>
-          <div class="specimen-title" data-pw-ink="letterpress" data-pw-ink-type="carbon" data-pw-viscosity="0.86" data-pw-bleed="0.26" data-pw-pressure="0.95" data-pw-tooth="0.26">PLATEN IMPRESSION</div>
-          <p class="meta pw-ink-body">Stiff linseed carbon ink pressed firmly under platen load: straight cast-metal stems, smooth ink-squeeze perimeter bead, and sunlit cotton rim.</p>
-          <span class="var-pill pw-ink-body">viscosity=0.86 · bleed=0.26 · pressure=0.95</span>
+          <div class="specimen-title" data-pw-ink="letterpress" data-pw-ink-type="carbon" data-pw-viscosity="0.86" data-pw-bleed="0.28" data-pw-pressure="1.0" data-pw-tooth="0.56">PLATEN IMPRESSION</div>
+          <p class="meta pw-ink-body">Stiff linseed carbon ink pressed firmly under platen load: straight cast-metal stems, darker ink-squeeze perimeter ring, visible paper grain inside strokes, and sunlit cotton rim.</p>
+          <span class="var-pill pw-ink-body">viscosity=0.86 · tooth=0.56 · pressure=1.0</span>
         </section>
 
         <section class="specimen">
+          <div class="specimen-rule" aria-hidden="true"></div>
           <div class="kicker pw-ink-body">02 · LOW-VISCOSITY CAPILLARY BLEED</div>
-          <div class="specimen-title" data-pw-ink="ink-bleed" data-pw-ink-type="sepia" data-pw-viscosity="0.18" data-pw-bleed="0.88" data-pw-pressure="0.68" data-pw-tooth="0.30">WALNUT IRON GALL</div>
-          <p class="meta pw-ink-body">Fluid walnut iron-gall ink wicking organically into cotton rag fibers via continuous reaction-diffusion level-set optics.</p>
-          <span class="var-pill pw-ink-body">inkType="sepia" · viscosity=0.18 · bleed=0.88</span>
+          <div class="specimen-title" data-pw-ink="ink-bleed" data-pw-ink-type="sepia" data-pw-viscosity="0.14" data-pw-bleed="0.95" data-pw-pressure="0.72" data-pw-tooth="0.48">WALNUT IRON GALL</div>
+          <p class="meta pw-ink-body">Fluid walnut iron-gall ink wicking organically into cotton rag capillaries with soft feathered bleed halos and zero digital pixel-shifting.</p>
+          <span class="var-pill pw-ink-body">inkType="sepia" · viscosity=0.14 · bleed=0.95</span>
         </section>
 
         <section class="specimen">
+          <div class="specimen-rule" aria-hidden="true"></div>
           <div class="kicker pw-ink-body">03 · BAVARIAN STONE LITHOGRAPH</div>
-          <div class="specimen-serif" data-pw-ink="lithograph" data-pw-ink-type="carbon" data-pw-viscosity="0.62" data-pw-bleed="0.22" data-pw-pressure="0.0" data-pw-tooth="0.54">Edition № 042</div>
-          <p class="meta pw-ink-body">Planographic limestone tusche: flat stone (zero platen indentation) with velvety natural limestone grain showing gently through strokes.</p>
-          <span class="var-pill pw-ink-body">pressure=0.0 · tooth=0.54 · planographic</span>
+          <div class="specimen-serif" data-pw-ink="lithograph" data-pw-ink-type="carbon" data-pw-viscosity="0.58" data-pw-bleed="0.24" data-pw-pressure="0.0" data-pw-tooth="0.74">Edition № 042</div>
+          <p class="meta pw-ink-body">Planographic limestone tusche: flat stone (zero platen indentation) with rich natural stone-and-paper micro-salting breaking through strokes.</p>
+          <span class="var-pill pw-ink-body">pressure=0.0 · tooth=0.74 · planographic</span>
         </section>
 
         <section class="specimen">
+          <div class="specimen-rule" aria-hidden="true"></div>
           <div class="kicker pw-ink-body">04 · MINERAL PIGMENT INKS</div>
           <div class="specimen-title">
-            <span data-pw-ink="colored-ink" data-pw-ink-type="prussian" data-pw-viscosity="0.42" data-pw-bleed="0.54" data-pw-pressure="0.68" data-pw-tooth="0.34">INDIGO</span>
-            <span data-pw-ink="colored-ink" data-pw-ink-type="vermilion" data-pw-viscosity="0.48" data-pw-bleed="0.50" data-pw-pressure="0.72" data-pw-tooth="0.36"> MADDER</span>
+            <span data-pw-ink="colored-ink" data-pw-ink-type="prussian" data-pw-viscosity="0.40" data-pw-bleed="0.62" data-pw-pressure="0.78" data-pw-tooth="0.58">INDIGO</span>
+            <span data-pw-ink="colored-ink" data-pw-ink-type="vermilion" data-pw-viscosity="0.44" data-pw-bleed="0.58" data-pw-pressure="0.82" data-pw-tooth="0.58"> MADDER</span>
           </div>
           <p class="meta pw-ink-body">Translucent Prussian indigo and madder carmine oil pigments absorbing multiplicatively into paper fibers with natural edge density.</p>
           <span class="var-pill pw-ink-body">inkType="prussian" / "vermilion" · multiply</span>
         </section>
 
         <section class="specimen">
+          <div class="specimen-rule" aria-hidden="true"></div>
           <div class="kicker pw-ink-body">05 · RELIEF WOODBLOCK</div>
           <div class="specimen-title pw-ink-woodblock">END-GRAIN CUT</div>
           <p class="meta pw-ink-body">Carved end-grain boxwood block impression with subtle horizontal woodgrain tooth and hand-brayered tonal variation across strokes.</p>
@@ -234,12 +261,14 @@
         </section>
 
         <section class="specimen">
+          <div class="specimen-rule" aria-hidden="true"></div>
           <div class="kicker pw-ink-body">06 · RISOGRAPH &amp; ARCHIVE STAMP</div>
           <div class="specimen-title pw-ink-risograph" style="font-size: 27px; margin-bottom: 10px;">DUAL DRUM</div>
           <div><span class="stamp-badge pw-ink-stamp">ARCHIVE PROOF · 1894</span></div>
           <p class="meta pw-ink-body">Subtractive multiply dual-drum registration paired with a porous hand-pressed ink stamp.</p>
         </section>
       </div>
+      <div class="press-rule-double bottom" aria-hidden="true"></div>
     </main>
   </div>
 

@@ -37,6 +37,7 @@ export {
   synthesizeFullSheetPaper,
   synthesizeFullSheetScanOverprint,
   synthesizeOverprintGrainTile,
+  synthesizePaperInkMap,
   synthesizePaperTile,
   synthesizeSheetMacroOverlay,
 } from "./paperEngine.js";

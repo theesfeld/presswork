@@ -1,5 +1,5 @@
 import { getInkFilterUrl, sanitizeFilterPrefix, upsertCustomInkFilter, upsertInkShaderSvgPlate, } from "./inkShaders.js";
-import { synthesizeFullSheetPaper, synthesizeFullSheetScanOverprint, } from "./paperEngine.js";
+import { synthesizeFullSheetPaper, synthesizeFullSheetScanOverprint, synthesizePaperInkMap, } from "./paperEngine.js";
 /** Reference count per mounted SVG shader plate ID for multi-instance & prefix-change safety. */
 const plateRefCounts = new Map();
 function acquirePlateRef(plateId) {
@@ -86,6 +86,7 @@ export function mountPresswork(initial = {}) {
         filterPrefix: sanitizeFilterPrefix(initial.filterPrefix),
     };
     let activePlateId = null;
+    let currentPaperMapUrl = "";
     let unmounted = false;
     const preferredOutput = typeof URL !== "undefined" && typeof URL.createObjectURL === "function" ? "blob-url" : "data-url";
     const compileInk = (params) => {
@@ -97,6 +98,7 @@ export function mountPresswork(initial = {}) {
             polarity: params.polarity ?? config.polarity,
             intensity: config.inkIntensity,
             seed: params.seed ?? config.seed,
+            paperMapUrl: currentPaperMapUrl || undefined,
         });
     };
     const bindDeclarativeElements = (root) => {
@@ -153,6 +155,7 @@ export function mountPresswork(initial = {}) {
                 releasePlateRef(activePlateId);
                 activePlateId = null;
             }
+            currentPaperMapUrl = "";
             target.style.removeProperty("--pw-paper-bg");
             target.style.removeProperty("--pw-paper-surface");
             target.style.removeProperty("--pw-paper-spine");
@@ -170,6 +173,13 @@ export function mountPresswork(initial = {}) {
             bindDeclarativeElements();
             return;
         }
+        // 0. Synthesize stock-matched 1:1 paper-contact RGB map so letters & borders carry real paper grain!
+        currentPaperMapUrl = synthesizePaperInkMap({
+            stock: effectiveBgStock,
+            seed: config.seed,
+            width: 768,
+            height: 512,
+        });
         // 1. Ref-counted SVG ink shader plate mount / prefix swap
         if (activePlateId && activePlateId !== nextPlateId) {
             releasePlateRef(activePlateId);
@@ -184,6 +194,7 @@ export function mountPresswork(initial = {}) {
             intensity: config.inkIntensity,
             polarity: config.polarity,
             seed: config.seed,
+            paperMapUrl: currentPaperMapUrl || undefined,
         });
         // 2. Bind CSS custom properties for all 9 smooth analog ink shaders (including body-press!)
         target.style.setProperty("--pw-ink-body", getInkFilterUrl("body-press", prefix));

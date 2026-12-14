@@ -16,6 +16,8 @@ export interface InkShaderPlateOptions {
   polarity?: PressPolarity;
   /** Seed for deterministic organic fiber turbulence. */
   seed?: number;
+  /** Optional 1:1 stock-matched RGB paper-contact absorption map data URL from `synthesizePaperInkMap()`. */
+  paperMapUrl?: string;
 }
 
 function clamp(v: number, lo: number, hi: number): number {
@@ -41,24 +43,23 @@ function shortHash(input: string): string {
 }
 
 /**
- * Core Photographic Optical Printmaking Filter Builder (v0.4.0).
+ * Core Paper-Coupled Physical Printmaking Shader Builder (v0.5.0).
  *
- * ZERO `<feDisplacementMap>` (eliminates Chromium/Skia integer pixel-shifting & wavy cartoon edges!).
+ * ZERO `<feDisplacementMap>` (eliminates Skia integer pixel-shifting & wavy cartoon edges!).
  * ZERO `<feMorphology>` (eliminates 1px square bitmap stair-stepping!).
  *
- * Cast metal movable type is RIGID SOLID LEAD: straight vertical stems stay straight and noble.
- * Authentic printmaking realism comes from 5 true physical ink-on-paper phenomena:
- *  1. **Reaction-Diffusion Capillary Level-Set**: `blur(SourceAlpha) * (base + wick * cottonFiber)`
- *     passed through a smooth floating-point anti-aliased alpha ramp — gently rounds harsh 90° digital
- *     corners into real optical ink-gain and microscopic cotton-fiber feathering with ZERO pixel shift!
- *  2. **Ink-Squeeze Perimeter Bead ("Squash Ring")**: Platen pressure pushes viscous ink slightly
- *     toward the glyph rim, leaving a richer carbon/mineral edge and slightly more translucent core.
- *  3. **Velvety Sub-Nyquist Paper Tooth**: Smooth low-passed cotton valleys show faintly through
- *     the ink stroke interior (`84%–97%` optical density) so pigment sits IN the paper, never on top.
- *  4. **Uneven Brayer / Cylinder Roller Transfer**: Gentle low-frequency press-roller density across
- *     lines of type so repeated glyphs (`S`, `S`, `E`, `E`) carry natural pressroom micro-variation.
- *  5. **Photographic Platen Impression Relief + Soft Capillary Halo**: Clipped inner top-left platen
- *     shadow, whisper-soft sunlit lower-right cotton shoulder, and fiber-modulated optical ink-bleed aura.
+ * Couples EVERY printed letter, numeral, border, and rule directly to the active paper stock's
+ * 1:1 photographic heightfield via `<feImage>` (`paperMapUrl`) so ink physically interacts with paper:
+ *  1. **1:1 Paper-Grain Capillary Level-Set**: Softens sharp digital vector corners into organic
+ *     wet-ink traps & microscopic cotton-fiber absorption along straight cast-metal stems.
+ *  2. **Paper Texture Inside Every Ink Stroke**: Real 1:1 cotton valleys, laid wire ribs, and
+ *     dry-ink micro-salting break authentically through the interior of every letter & rule.
+ *  3. **Letterpress Ink-Squeeze Perimeter Bead ("Squash Ring")**: Platen pressure squeezes wet
+ *     ink outward into a visibly richer, denser perimeter rim framing the paper-textured interior.
+ *  4. **Visible Wet Capillary Ink Bleed**: Fluid ink feathers softly outward along real cotton
+ *     capillaries (driven by `bleed` & inverse `viscosity`).
+ *  5. **Physical 3D Platen Impression**: Clipped top-left recessed cavity shadow + bright sunlit
+ *     lower-right cotton ridge + subtle outer paper compression dip.
  */
 export function buildAnalogInkFilterMarkup(
   filterId: string,
@@ -74,6 +75,7 @@ export function buildAnalogInkFilterMarkup(
     rollerVariation: number;
     polarity: PressPolarity;
     seed: number;
+    paperMapUrl?: string;
     anisotropicWood?: boolean;
     misoX?: number;
     misoY?: number;
@@ -86,99 +88,122 @@ export function buildAnalogInkFilterMarkup(
   const seed = Math.abs(Math.round(params.seed)) % 9999;
   const edgeFreq = clamp(params.edgeFreq, 0.02, 0.14);
   const edgeScale = clamp(params.edgeScale, 0, 2.2);
-  const bleedStd = clamp(params.bleedStdDev, 0, 1.4);
-  const bleedOp = clamp(params.bleedOpacity, 0, 0.72);
+  const bleedStd = clamp(params.bleedStdDev, 0, 1.8);
+  const bleedOp = clamp(params.bleedOpacity, 0, 0.85);
   const toothFreq = clamp(params.toothFreq, 0.06, 0.24);
   const tooth = clamp(params.toothStrength, 0, 1);
-  const deboss = clamp(params.debossOffset, 0, 1.4);
+  const deboss = clamp(params.debossOffset, 0, 1.5);
   const visc = clamp(params.viscosity, 0, 1);
   const roller = clamp(params.rollerVariation, 0, 1);
 
-  // 1. Reaction-Diffusion Capillary Ink-Gain & Optical Corner Softening (ZERO pixel shift!)
-  const spreadRadius = clamp(0.16 + bleedStd * 0.34 + edgeScale * 0.11, 0.14, 0.56);
-  const pigmentBlur = clamp(spreadRadius * 0.75, 0.12, 0.38);
-  const wickStrength = clamp(edgeScale * 0.16 + bleedOp * 0.24, 0.05, 0.36);
-  const wickBase = 1.0 - wickStrength * 0.48;
-  // Soft photographic optical ramp (lower viscosity = softer absorbed paper edge; higher = crisper cast edge)
-  const rampSlope = clamp(2.15 + visc * 0.85, 2.0, 3.0);
-  const rampIntercept = -(rampSlope * 0.485 - 0.5);
+  // 1. Reaction-Diffusion Capillary Ink-Gain & Micro-Fibrous Edge Absorption (ZERO pixel shift!)
+  const spreadRadius = clamp(0.22 + bleedStd * 0.42 + edgeScale * 0.14, 0.18, 0.72);
+  const pigmentBlur = clamp(spreadRadius * 0.72, 0.16, 0.48);
+  const wickStrength = clamp(0.18 + edgeScale * 0.22 + bleedOp * 0.32, 0.12, 0.56);
+  const wickBase = 1.0 - wickStrength * 0.46;
+  const rampSlope = clamp(2.4 + visc * 1.15, 2.2, 3.6);
+  const rampIntercept = -(rampSlope * 0.48 - 0.5);
 
-  // 2. Calibrated smooth rim & inner platen cavity tones
-  const rimHighlightColor = isDark ? "#3C3730" : "#FFFDF6";
-  const rimHighlightOpacity = fmt(clamp((isDark ? 0.32 : 0.72) * Math.min(deboss / 0.85, 1.15), 0, 0.82));
-  const innerBiteColor = isDark ? "#050404" : "#120F0B";
-  const innerBiteOpacity = fmt(clamp((isDark ? 0.28 : 0.20) * Math.min(deboss / 0.85, 1.15), 0, 0.36));
+  // 2. Real Paper Texture Breaking Through Ink Interior (clearly visible cotton valleys & dry-ink salting!)
+  // Higher `tooth` -> deeper paper grain shows through the interior of every stroke while outer squash ring stays rich
+  const toothSlope = fmt(0.55 + tooth * 1.55);
+  const toothIntercept = fmt(clamp(0.88 - tooth * 0.92, -0.18, 0.82));
 
-  // 3. Smooth velvety paper-tooth show-through inside ink strokes (strictly sub-Nyquist + pre-blurred)
-  const toothSlope = fmt(0.32 + tooth * 1.15);
-  const toothIntercept = fmt(1.0 - (0.10 + tooth * 0.54));
+  // 3. Letterpress Ink-Squeeze Perimeter Bead ("Squash Ring") — richer darker outer rim, textured slightly lighter core
+  const beadCoreBlur = fmt(0.85 + visc * 0.55);
+  const coreKeep = fmt(clamp(0.92 - tooth * 0.26 - visc * 0.08, 0.62, 0.92));
+  const beadBoost = fmt(clamp(0.75 + visc * 0.55, 0.65, 1.35));
 
-  // 4. Low-frequency uneven brayer / cylinder press-roller ink transfer across lines
-  const rollerSlope = fmt(0.24 * roller);
-  const rollerIntercept = fmt(1.0 - 0.12 * roller);
+  // 4. Low-frequency uneven brayer / cylinder press-roller transfer across lines
+  const rollerSlope = fmt(0.28 * roller);
+  const rollerIntercept = fmt(1.0 - 0.14 * roller);
 
-  // 5. Smooth analog ink-squeeze perimeter bead ("squash halo") driven by viscosity
-  const beadCoreBlur = fmt(0.62 + visc * 0.38);
-  const beadKeepCore = fmt(clamp(1.0 - tooth * 0.32, 0.58, 0.96));
+  // 5. Physical 3D Platen Deboss (clearly tactile indentation under northwest studio lighting!)
+  const pNorm = Math.min(deboss / 0.85, 1.3);
+  const rimHighlightColor = isDark ? "#4A4B52" : "#FFFDF8";
+  const rimHighlightOpacity = fmt(clamp((isDark ? 0.36 : 0.88) * pNorm, 0, 0.94));
+  const innerBiteColor = isDark ? "#040406" : "#0F0C08";
+  const innerBiteOpacity = fmt(clamp((isDark ? 0.44 : 0.48) * pNorm, 0, 0.58));
+  const pillowColor = isDark ? "#000000" : "#3E3222";
+  const pillowOpacity = fmt(clamp((isDark ? 0.22 : 0.15) * pNorm, 0, 0.24));
 
-  const xPad = params.misoX ? "-10%" : "-6%";
-  const wPad = params.misoX ? "120%" : "112%";
-  const yPad = params.isHairline ? "-150%" : "-18%";
-  const hPad = params.isHairline ? "400%" : "136%";
+  const xPad = params.misoX ? "-10%" : "-8%";
+  const wPad = params.misoX ? "120%" : "116%";
+  const yPad = params.isHairline ? "-250%" : "-22%";
+  const hPad = params.isHairline ? "600%" : "144%";
   const toothFreqAttr = params.anisotropicWood ? `0.022 ${fmt(Math.min(toothFreq * 0.85, 0.18))}` : fmt(toothFreq * 0.85);
-  const fiberFreqAttr = fmt(clamp(edgeFreq * 1.55, 0.05, 0.16));
+  const fiberFreqAttr = fmt(clamp(edgeFreq * 1.65, 0.06, 0.18));
 
   const hasMiso = Boolean(params.misoX && Math.abs(params.misoX) > 0.01);
   const hasColoredNoInnerBlack =
     params.inkType && params.inkType !== "carbon" && params.inkType !== "sepia" && params.inkType !== "custom";
 
+  // Paper-coupled 1:1 texture source (`<feImage>` in browser -> exact paper heightfield & cotton grain; smooth fallback in SSR)
+  const paperSourceMarkup = params.paperMapUrl
+    ? `<!-- Stock-matched 1:1 photographic paper heightfield & cotton absorption map -->
+      <feImage href="${params.paperMapUrl}" x="0" y="0" width="768" height="512" preserveAspectRatio="none" result="pwPaperTile" />
+      <feTile in="pwPaperTile" result="pwPaperTex" />
+      <!-- G channel -> 1:1 fine cotton capillary field (for fibrous edge absorption & wet bleed) -->
+      <feColorMatrix in="pwPaperTex" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 1 0 0 0" result="pwFiberA" />
+      <!-- R+B channels -> 1:1 paper valleys + dry-ink salting peaks (for real paper texture inside every letter!) -->
+      ${
+        params.anisotropicWood
+          ? `<feTurbulence type="fractalNoise" baseFrequency="${toothFreqAttr}" numOctaves="2" seed="${seed + 11}" result="pwWoodRaw" />
+      <feColorMatrix in="pwWoodRaw" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0.34 0.33 0.33 0 0" result="pwWoodA" />
+      <feColorMatrix in="pwPaperTex" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0.65 0 0.35 0 0" result="pwPaperToothA" />
+      <feComposite in="pwWoodA" in2="pwPaperToothA" operator="arithmetic" k1="0.8" k2="0.25" k3="0.25" k4="0" result="pwToothAlpha" />`
+          : `<feColorMatrix in="pwPaperTex" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0.62 0 0.38 0 0" result="pwToothAlpha" />`
+      }`
+    : `<feTurbulence type="fractalNoise" baseFrequency="${fiberFreqAttr}" numOctaves="3" seed="${seed}" result="pwFiberRaw" />
+      <feGaussianBlur in="pwFiberRaw" stdDeviation="0.45" result="pwFiberSmooth" />
+      <feColorMatrix in="pwFiberSmooth" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.34 0.33 0.33 0 0" result="pwFiberA" />
+      <feTurbulence type="fractalNoise" baseFrequency="${toothFreqAttr}" numOctaves="2" seed="${seed + 11}" result="pwToothRaw" />
+      <feGaussianBlur in="pwToothRaw" stdDeviation="0.35" result="pwToothSmooth" />
+      <feColorMatrix in="pwToothSmooth" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0.34 0.33 0.33 0 0" result="pwToothAlpha" />`;
+
   return `
     <filter id="${filterId}" x="${xPad}" y="${yPad}" width="${wPad}" height="${hPad}" color-interpolation-filters="sRGB">
-      <!-- 1. Zero-Displacement Reaction-Diffusion Capillary Level-Set (ZERO feDisplacementMap / ZERO pixel shift!) -->
+      ${paperSourceMarkup}
+
+      <!-- 1. Zero-Displacement Capillary Level-Set Ink Shape (ZERO feDisplacementMap / ZERO pixel-shifting!) -->
       <feGaussianBlur in="SourceAlpha" stdDeviation="${fmt(spreadRadius)}" result="pwBlurA" />
-      <feTurbulence type="fractalNoise" baseFrequency="${fiberFreqAttr}" numOctaves="3" seed="${seed}" result="pwFiberRaw" />
-      <feGaussianBlur in="pwFiberRaw" stdDeviation="0.55" result="pwFiberSmooth" />
-      <feColorMatrix in="pwFiberSmooth" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.34 0.33 0.33 0 0" result="pwFiberA" />
       <feComposite in="pwBlurA" in2="pwFiberA" operator="arithmetic" k1="${fmt(wickStrength)}" k2="${fmt(wickBase)}" k3="0" k4="0" result="pwWickField" />
       <feComponentTransfer in="pwWickField" result="pwInkMask">
         <feFuncA type="linear" slope="${fmt(rampSlope)}" intercept="${fmt(rampIntercept)}" />
       </feComponentTransfer>
 
-      <!-- Carry exact true CSS pigment color(s) cleanly into the smooth capillary ink mask -->
+      <!-- Carry exact true CSS pigment color(s) cleanly into the fibrous capillary ink mask -->
       <feGaussianBlur in="SourceGraphic" stdDeviation="${fmt(pigmentBlur)}" result="pwPigmentBlur" />
       <feComponentTransfer in="pwPigmentBlur" result="pwPigmentSolid">
         <feFuncA type="linear" slope="6" intercept="0" />
       </feComponentTransfer>
       <feComposite in="pwPigmentSolid" in2="pwInkMask" operator="in" result="pwShapedInk" />
 
-      <!-- 2. Smooth Ink-Squeeze Perimeter Bead ("squash ring") + velvety paper tooth inside stroke core -->
+      <!-- 2. Paper Texture Inside Stroke Interior + Richer Squeezed Ink Perimeter Ring ("Squash Halo") -->
       <feGaussianBlur in="pwShapedInk" stdDeviation="${beadCoreBlur}" result="pwInnerSoft" />
       <feComposite in="pwShapedInk" in2="pwInnerSoft" operator="out" result="pwSmoothBead" />
 
-      <feTurbulence type="fractalNoise" baseFrequency="${toothFreqAttr}" numOctaves="2" seed="${seed + 11}" result="pwToothRaw" />
-      <feGaussianBlur in="pwToothRaw" stdDeviation="0.45" result="pwToothSmooth" />
-      <feColorMatrix in="pwToothSmooth" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0.34 0.33 0.33 0 0" result="pwToothAlpha" />
       <feComponentTransfer in="pwToothAlpha" result="pwToothMask">
         <feFuncA type="linear" slope="${toothSlope}" intercept="${toothIntercept}" />
       </feComponentTransfer>
       <feComposite in="pwShapedInk" in2="pwToothMask" operator="in" result="pwToothedBody" />
 
-      <!-- Merge pressurized outer perimeter ink bead over velvety paper-textured stroke interior -->
+      <!-- Interior carries visible paper grain (coreKeep); squeezed perimeter pools richly (beadBoost) -->
       <feComponentTransfer in="pwToothedBody" result="pwBodyGain">
-        <feFuncA type="linear" slope="${beadKeepCore}" intercept="0" />
+        <feFuncA type="linear" slope="${coreKeep}" intercept="0" />
       </feComponentTransfer>
       <feComponentTransfer in="pwSmoothBead" result="pwBeadGain">
-        <feFuncA type="linear" slope="${fmt(0.45 + visc * 0.55)}" intercept="0" />
+        <feFuncA type="linear" slope="${beadBoost}" intercept="0" />
       </feComponentTransfer>
       <feMerge result="pwBeadedInk">
         <feMergeNode in="pwBodyGain" />
         <feMergeNode in="pwBeadGain" />
       </feMerge>
 
-      <!-- 3. Subtle low-frequency uneven brayer / press-roller ink transfer across lines of type -->
+      <!-- 3. Subtle low-frequency uneven brayer / cylinder press-roller transfer across lines -->
       ${
         roller > 0.02
-          ? `<feTurbulence type="fractalNoise" baseFrequency="0.009 0.028" numOctaves="2" seed="${seed + 23}" result="pwRollerRaw" />
+          ? `<feTurbulence type="fractalNoise" baseFrequency="0.008 0.026" numOctaves="2" seed="${seed + 23}" result="pwRollerRaw" />
       <feColorMatrix in="pwRollerRaw" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0.34 0.33 0.33 0 0" result="pwRollerAlpha" />
       <feComponentTransfer in="pwRollerAlpha" result="pwRollerMask">
         <feFuncA type="linear" slope="${rollerSlope}" intercept="${rollerIntercept}" />
@@ -187,32 +212,37 @@ export function buildAnalogInkFilterMarkup(
           : `<feOffset in="pwBeadedInk" dx="0" dy="0" result="pwPressedInk" />`
       }
 
-      <!-- 4. Fiber-modulated soft optical capillary ink-bleed halo (ZERO displacement!) -->
+      <!-- 4. Visible Wet Capillary Ink-Bleed Halo soaking organically into cotton fibers -->
       ${
         bleedStd > 0.02 && bleedOp > 0.01
-          ? `<feGaussianBlur in="pwShapedInk" stdDeviation="${fmt(bleedStd * 0.92)}" result="pwBleedSoft" />
+          ? `<feGaussianBlur in="pwShapedInk" stdDeviation="${fmt(bleedStd * 1.05)}" result="pwBleedSoft" />
       <feComposite in="pwBleedSoft" in2="pwFiberA" operator="in" result="pwBleedFiber" />
       <feComponentTransfer in="pwBleedFiber" result="pwBleedHalo">
-        <feFuncA type="linear" slope="${fmt(bleedOp * 0.72)}" intercept="0" />
+        <feFuncA type="linear" slope="${fmt(clamp(bleedOp * 0.96, 0, 0.72))}" intercept="0" />
       </feComponentTransfer>`
           : `<feFlood flood-opacity="0" result="pwBleedHalo" />`
       }
 
-      <!-- 5. Photographic platen indentation (lower-right sunlit cotton shoulder + clipped top-left inner bite) -->
+      <!-- 5. Physical 3D Platen Impression (outer pillow dip + sunlit lower-right cotton ridge + clipped top-left inner wall) -->
       ${
-        deboss > 0.05
-          ? `<feOffset in="pwShapedInk" dx="${fmt(deboss * 0.20)}" dy="${fmt(deboss * 0.78)}" result="pwRimShift" />
-      <feGaussianBlur in="pwRimShift" stdDeviation="0.32" result="pwRimSoft" />
+        deboss > 0.08
+          ? `<feOffset in="pwShapedInk" dx="0" dy="${fmt(deboss * 0.45)}" result="pwPillowShift" />
+      <feGaussianBlur in="pwPillowShift" stdDeviation="${fmt(0.85 + deboss * 0.65)}" result="pwPillowBlur" />
+      <feFlood flood-color="${pillowColor}" flood-opacity="${pillowOpacity}" result="pwPillowFlood" />
+      <feComposite in="pwPillowFlood" in2="pwPillowBlur" operator="in" result="pwPillowDip" />
+      <feOffset in="pwShapedInk" dx="${fmt(deboss * 0.42)}" dy="${fmt(deboss * 1.12)}" result="pwRimShift" />
+      <feGaussianBlur in="pwRimShift" stdDeviation="0.34" result="pwRimSoft" />
       <feFlood flood-color="${rimHighlightColor}" flood-opacity="${rimHighlightOpacity}" result="pwRimFlood" />
       <feComposite in="pwRimFlood" in2="pwRimSoft" operator="in" result="pwRimHighlight" />`
-          : `<feFlood flood-opacity="0" result="pwRimHighlight" />`
+          : `<feFlood flood-opacity="0" result="pwPillowDip" />
+      <feFlood flood-opacity="0" result="pwRimHighlight" />`
       }
       ${
-        deboss > 0.45 && !hasColoredNoInnerBlack
+        deboss > 0.35 && !hasColoredNoInnerBlack
           ? `<feFlood flood-color="${innerBiteColor}" flood-opacity="${innerBiteOpacity}" result="pwInnerFlood" />
       <feComposite in="pwInnerFlood" in2="pwShapedInk" operator="out" result="pwOutsideMask" />
-      <feOffset in="pwOutsideMask" dx="${fmt(deboss * 0.24)}" dy="${fmt(deboss * 0.48)}" result="pwOutsideShift" />
-      <feGaussianBlur in="pwOutsideShift" stdDeviation="0.46" result="pwInnerBlur" />
+      <feOffset in="pwOutsideMask" dx="${fmt(deboss * 0.52)}" dy="${fmt(deboss * 1.05)}" result="pwOutsideShift" />
+      <feGaussianBlur in="pwOutsideShift" stdDeviation="0.52" result="pwInnerBlur" />
       <feComposite in="pwInnerBlur" in2="pwShapedInk" operator="in" result="pwInnerDeboss" />`
           : `<feFlood flood-opacity="0" result="pwInnerDeboss" />`
       }
@@ -221,10 +251,11 @@ export function buildAnalogInkFilterMarkup(
       ${
         hasMiso
           ? `<feOffset in="pwShapedInk" dx="${fmt(params.misoX ?? 1.2)}" dy="${fmt(params.misoY ?? 0.8)}" result="pwMisoShift" />
-      <feFlood flood-color="${params.overprintColor ?? "#B82924"}" flood-opacity="${fmt(isDark ? 0.42 : 0.48)}" result="pwMisoColor" />
+      <feFlood flood-color="${params.overprintColor ?? "#A02C2D"}" flood-opacity="${fmt(isDark ? 0.44 : 0.52)}" result="pwMisoColor" />
       <feComposite in="pwMisoColor" in2="pwMisoShift" operator="in" result="pwMisoSolid" />
       <feComposite in="pwMisoSolid" in2="pwToothMask" operator="in" result="pwMisoDrum" />
       <feMerge result="pwMainLayer">
+        <feMergeNode in="pwPillowDip" />
         <feMergeNode in="pwRimHighlight" />
         <feMergeNode in="pwBleedHalo" />
         <feMergeNode in="pwPressedInk" />
@@ -235,6 +266,7 @@ export function buildAnalogInkFilterMarkup(
           : `<feBlend in="pwMainLayer" in2="pwMisoDrum" mode="multiply" />`
       }`
           : `<feMerge>
+        <feMergeNode in="pwPillowDip" />
         <feMergeNode in="pwRimHighlight" />
         <feMergeNode in="pwBleedHalo" />
         <feMergeNode in="pwPressedInk" />
@@ -250,7 +282,7 @@ export function buildAnalogInkFilterMarkup(
  */
 export function resolveCustomInkParams(
   params: CustomInkParams,
-  defaults: { polarity: PressPolarity; intensity: number; seed: number },
+  defaults: { polarity: PressPolarity; intensity: number; seed: number; paperMapUrl?: string },
 ): {
   key: string;
   markupParams: Parameters<typeof buildAnalogInkFilterMarkup>[1];
@@ -277,14 +309,15 @@ export function resolveCustomInkParams(
     edgeFreq: recipe.edgeFreq,
     edgeScale: (0.25 + roughNorm * 1.35) * (0.82 + bleedNorm * 0.36) * k,
     bleedStdDev: (0.14 + bleedNorm * 0.78) * viscBleedFactor * k,
-    bleedOpacity: clamp((0.08 + bleedNorm * 0.48) * viscBleedFactor * k, 0, 0.68),
+    bleedOpacity: clamp((0.12 + bleedNorm * 0.56) * viscBleedFactor * k, 0, 0.82),
     toothFreq: recipe.toothFreq,
-    toothStrength: clamp(toothNorm * k, 0, 0.95),
-    debossOffset: pressureNorm * 1.05 * k,
+    toothStrength: clamp(toothNorm * k, 0, 0.98),
+    debossOffset: pressureNorm * 1.15 * k,
     viscosity,
     rollerVariation: clamp(rollerNorm * k, 0, 1),
     polarity,
     seed,
+    paperMapUrl: defaults.paperMapUrl,
     anisotropicWood: baseEffect === "woodblock",
     misoX: recipe.misoX ? recipe.misoX * k : 0,
     misoY: recipe.misoY ? recipe.misoY * k : 0,
@@ -306,6 +339,7 @@ export function resolveCustomInkParams(
     q(roughNorm),
     q(k),
     seed,
+    defaults.paperMapUrl ? shortHash(defaults.paperMapUrl.slice(-64)) : "nomap",
   ].join("|");
 
   const inkColor =
@@ -324,7 +358,7 @@ export function resolveCustomInkParams(
 }
 
 /**
- * Generates all 9 built-in optical printmaking filters (`body-press`, `letterpress`,
+ * Generates all 9 built-in paper-coupled optical printmaking filters (`body-press`, `letterpress`,
  * `ink-bleed`, `colored-ink`, `lithograph`, `woodblock`, `rubber-stamp`, `risograph`, `copperplate`).
  */
 export function buildInkShaderDefsMarkup(options: InkShaderPlateOptions = {}): string {
@@ -354,12 +388,13 @@ export function buildInkShaderDefsMarkup(options: InkShaderPlateOptions = {}): s
         bleedStdDev: r.bleedStdDev * k,
         bleedOpacity: r.bleedOpacity * k,
         toothFreq: r.toothFreq,
-        toothStrength: clamp(r.toothStrength * k, 0, 0.95),
+        toothStrength: clamp(r.toothStrength * k, 0, 0.98),
         debossOffset: r.debossOffset * k,
         viscosity: r.viscosity,
         rollerVariation: clamp(r.rollerVariation * k, 0, 1),
         polarity,
         seed: seed + idx * 19,
+        paperMapUrl: options.paperMapUrl,
         anisotropicWood: effect === "woodblock",
         misoX: r.misoX ? r.misoX * k : 0,
         misoY: r.misoY ? r.misoY * k : 0,
@@ -414,20 +449,22 @@ export function upsertInkShaderSvgPlate(options: InkShaderPlateOptions = {}): SV
  */
 export function upsertCustomInkFilter(
   params: CustomInkParams,
-  options: { prefix?: string; polarity?: PressPolarity; intensity?: number; seed?: number } = {},
+  options: { prefix?: string; polarity?: PressPolarity; intensity?: number; seed?: number; paperMapUrl?: string } = {},
 ): CompiledInkBinding {
   const prefix = sanitizeFilterPrefix(options.prefix);
   const polarity: PressPolarity = params.polarity ?? options.polarity ?? "light";
   const intensity = options.intensity ?? 1.0;
   const seed = options.seed ?? 1450;
 
-  const resolved = resolveCustomInkParams(params, { polarity, intensity, seed });
+  const resolved = resolveCustomInkParams(params, { polarity, intensity, seed, paperMapUrl: options.paperMapUrl });
   const filterId = `${prefix}-dyn-${shortHash(resolved.key)}`;
   const filterUrl = `url(#${filterId})`;
 
   if (typeof document !== "undefined") {
     const plateId = `${prefix}-shader-plate`;
-    const svg = (document.getElementById(plateId) as SVGSVGElement | null) ?? upsertInkShaderSvgPlate({ prefix, polarity, intensity, seed });
+    const svg =
+      (document.getElementById(plateId) as SVGSVGElement | null) ??
+      upsertInkShaderSvgPlate({ prefix, polarity, intensity, seed, paperMapUrl: options.paperMapUrl });
     const defs = svg?.querySelector("defs");
     if (defs && !document.getElementById(filterId)) {
       const markup = buildAnalogInkFilterMarkup(filterId, resolved.markupParams);

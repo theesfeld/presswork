@@ -28,25 +28,24 @@
 
 ## Why It Looks Physically Printed (Not Digital)
 
-1. **True Zero-Repetition Full-Sheet Paper (`background-repeat: no-repeat; background-size: cover`)**:
-   - Synthesizes **one continuous, non-periodic full-viewport archival sheet** via domain-warped pixel-space GLSL 300 es fBm (`uAperiodic = 1.0`, `failIfMajorPerformanceCaveat: true`) + fast bicubic Canvas2D fallback + WebP sheet encoding — **NO tile grid, NO modulo wrap, NO repeating fibers or flecks anywhere on screen**.
-   - Composites smooth felt undulations, flatbed-scanner margin aging, faint press-bed handling impressions, and thousands of **100% unique curved anti-aliased cellulose fibers** with northwest-lit micro-shadows.
-2. **Zero-Pixel-Shift Reaction-Diffusion Capillary Ink Shaders (ZERO `<feDisplacementMap>`, ZERO `<feMorphology>`)**:
-   - Cast metal movable type is rigid solid lead — straight stems never warp or pixel-shift like a cartoon displacement filter. Instead, `@theesfeld/presswork` models **Reaction-Diffusion Capillary Level-Set optics** (`blur(SourceAlpha) * (base + wick * cottonFiber) -> smooth floating-point ramp`) so edges carry microscopic optical ink-gain, natural rounded ink-traps, and cotton-fiber absorption with **zero Skia pixel shifting and zero 1px bitmap stairs**.
-   - Adds **ink-squeeze perimeter beads** (continuous Difference-of-Gaussians squash ring), velvety sub-Nyquist paper tooth inside strokes, uneven brayer roller density, and photographic platen relief.
-   - Includes **`body-press` (`.pw-ink-body`)** so even 12–18px body paragraphs, captions, and content copy look set in hot-metal Linotype movable type pressed into cotton rag rather than sterile LCD vector text.
+1. **True 1:1 Full-Resolution Photographic Archival Paper (ZERO Fake Crinkling, ZERO Drawn Strands, ZERO Tiling)**:
+   - Synthesizes **one continuous, non-repeating full-viewport sheet** using fast 1:1 Kajanto cotton-flocculation micro-relief (`1–4px` dry velvety felt nap with northwest studio micro-shading, gentle single-sheet daylight falloff, crisp 1:1 brass-wire laid lines, and sparse microscopic cotton-hull pinpricks) — **NO puffy Perlin bumps, NO cartoon drawn hair strands, NO repeating tile grid**.
+2. **Paper-Coupled `<feImage>` Ink Shaders (ZERO `<feDisplacementMap>`, ZERO `<feMorphology>`)**:
+   - Feeds the active paper stock's **exact 1:1 heightfield & cotton capillary map directly into every SVG ink filter via `<feImage>`** so **every printed letter, numeral, stamp, and brass border rule physically carries the real paper texture inside its ink**!
+   - Cast-metal stems stay architecturally straight (zero Skia pixel-shifting), framed by the unmistakable **letterpress ink-squeeze perimeter ring ("squash halo")**, paper-grained stroke interiors, **visible wet capillary fiber bleed**, uneven cylinder brayer variation, and **physical 3D platen indentation** (clipped top-left inner cavity shadow + sunlit lower-right cotton ridge + soft compression dip).
+   - Includes **`body-press` (`.pw-ink-body`)** so even 12–19px body paragraphs carry warm hot-metal Linotype impression and paper texture rather than sterile LCD vector text.
 3. **Per-Element Physical Ink Variables (`inkType`, `viscosity`, `bleed`, `pressure`, `tooth`, `rollerVariation`, `roughness`)**:
-   - Control exact ink physics on ANY individual heading, paragraph, numeral, or graphic. Every unique parameter combination compiles and deduplicates cleanly into the global SVG shader plate.
+   - Control exact ink physics on ANY individual heading, paragraph, numeral, border, or graphic. Every unique parameter combination compiles and deduplicates cleanly into the global SVG shader plate.
 
 | Variable | Range / Values | Physical Pressroom Effect |
 | --- | --- | --- |
 | `inkType` | `"carbon"` · `"vermilion"` · `"prussian"` · `"ochre"` · `"verdigris"` · `"sepia"` · `"chalk"` · `"custom"` | Pigment hue, warmth, bleed affinity & multiplicative paper absorption |
-| `viscosity` | `0.0` (watery) .. `1.0` (stiff linseed) | Low = wide fluid capillary spread; High = crisp edge + dense perimeter ink-squeeze bead |
-| `bleed` | `0.0` (dry proof) .. `1.0` (heavy wet) | Organic capillary wicking into cotton rag fibers |
-| `pressure` | `0.0` (flat litho) .. `1.0` (heavy platen) | Mechanical indentation: clipped inner cavity shadow + sunlit lower-right cotton rim |
-| `tooth` | `0.0` (hot-press) .. `1.0` (heavy stone) | Velvety paper-valley show-through inside ink strokes |
+| `viscosity` | `0.0` (watery) .. `1.0` (stiff linseed) | Low = fluid capillary spread; High = crisp edge + dense perimeter ink-squeeze ring |
+| `bleed` | `0.0` (dry proof) .. `1.0` (heavy wet) | Organic capillary wicking into 1:1 cotton rag fibers |
+| `pressure` | `0.0` (flat litho) .. `1.0` (heavy platen) | Physical 3D indentation: inner cavity shadow + sunlit cotton ridge + compression dip |
+| `tooth` | `0.0` (hot-press) .. `1.0` (heavy stone) | Real 1:1 paper valleys & dry-ink salting breaking through ink strokes |
 | `rollerVariation` | `0.0` .. `1.0` | Authentic low-frequency uneven brayer / cylinder inking across lines of type |
-| `roughness` | `0.0` .. `1.0` | Capillary wicking micro-character along cotton fibers |
+| `roughness` | `0.0` .. `1.0` | Fibrous capillary edge micro-absorption along cotton paper grain |
 
 ---
 
@@ -54,7 +53,7 @@
 
 ### Install
 ```bash
-npm install --allow-git=all github:theesfeld/presswork#v0.4.1
+npm install --allow-git=all github:theesfeld/presswork#v0.5.0
 ```
 
 ### React 18 / React 19 / Next.js App Router (`"use client"`)

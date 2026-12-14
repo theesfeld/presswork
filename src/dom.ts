@@ -7,6 +7,7 @@ import {
 import {
   synthesizeFullSheetPaper,
   synthesizeFullSheetScanOverprint,
+  synthesizePaperInkMap,
 } from "./paperEngine.js";
 import type {
   CompiledInkBinding,
@@ -118,6 +119,7 @@ export function mountPresswork(initial: PressworkConfig = {}): PressworkHandle {
   };
 
   let activePlateId: string | null = null;
+  let currentPaperMapUrl = "";
   let unmounted = false;
 
   const preferredOutput =
@@ -132,6 +134,7 @@ export function mountPresswork(initial: PressworkConfig = {}): PressworkHandle {
       polarity: params.polarity ?? config.polarity,
       intensity: config.inkIntensity,
       seed: params.seed ?? config.seed,
+      paperMapUrl: currentPaperMapUrl || undefined,
     });
   };
 
@@ -191,6 +194,7 @@ export function mountPresswork(initial: PressworkConfig = {}): PressworkHandle {
         releasePlateRef(activePlateId);
         activePlateId = null;
       }
+      currentPaperMapUrl = "";
       target.style.removeProperty("--pw-paper-bg");
       target.style.removeProperty("--pw-paper-surface");
       target.style.removeProperty("--pw-paper-spine");
@@ -209,6 +213,14 @@ export function mountPresswork(initial: PressworkConfig = {}): PressworkHandle {
       return;
     }
 
+    // 0. Synthesize stock-matched 1:1 paper-contact RGB map so letters & borders carry real paper grain!
+    currentPaperMapUrl = synthesizePaperInkMap({
+      stock: effectiveBgStock,
+      seed: config.seed,
+      width: 768,
+      height: 512,
+    });
+
     // 1. Ref-counted SVG ink shader plate mount / prefix swap
     if (activePlateId && activePlateId !== nextPlateId) {
       releasePlateRef(activePlateId);
@@ -223,6 +235,7 @@ export function mountPresswork(initial: PressworkConfig = {}): PressworkHandle {
       intensity: config.inkIntensity,
       polarity: config.polarity,
       seed: config.seed,
+      paperMapUrl: currentPaperMapUrl || undefined,
     });
 
     // 2. Bind CSS custom properties for all 9 smooth analog ink shaders (including body-press!)

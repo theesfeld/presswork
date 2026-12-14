@@ -8,27 +8,28 @@ export interface InkShaderPlateOptions {
     polarity?: PressPolarity;
     /** Seed for deterministic organic fiber turbulence. */
     seed?: number;
+    /** Optional 1:1 stock-matched RGB paper-contact absorption map data URL from `synthesizePaperInkMap()`. */
+    paperMapUrl?: string;
 }
 export declare function sanitizeFilterPrefix(raw?: string): string;
 /**
- * Core Photographic Optical Printmaking Filter Builder (v0.4.0).
+ * Core Paper-Coupled Physical Printmaking Shader Builder (v0.5.0).
  *
- * ZERO `<feDisplacementMap>` (eliminates Chromium/Skia integer pixel-shifting & wavy cartoon edges!).
+ * ZERO `<feDisplacementMap>` (eliminates Skia integer pixel-shifting & wavy cartoon edges!).
  * ZERO `<feMorphology>` (eliminates 1px square bitmap stair-stepping!).
  *
- * Cast metal movable type is RIGID SOLID LEAD: straight vertical stems stay straight and noble.
- * Authentic printmaking realism comes from 5 true physical ink-on-paper phenomena:
- *  1. **Reaction-Diffusion Capillary Level-Set**: `blur(SourceAlpha) * (base + wick * cottonFiber)`
- *     passed through a smooth floating-point anti-aliased alpha ramp — gently rounds harsh 90° digital
- *     corners into real optical ink-gain and microscopic cotton-fiber feathering with ZERO pixel shift!
- *  2. **Ink-Squeeze Perimeter Bead ("Squash Ring")**: Platen pressure pushes viscous ink slightly
- *     toward the glyph rim, leaving a richer carbon/mineral edge and slightly more translucent core.
- *  3. **Velvety Sub-Nyquist Paper Tooth**: Smooth low-passed cotton valleys show faintly through
- *     the ink stroke interior (`84%–97%` optical density) so pigment sits IN the paper, never on top.
- *  4. **Uneven Brayer / Cylinder Roller Transfer**: Gentle low-frequency press-roller density across
- *     lines of type so repeated glyphs (`S`, `S`, `E`, `E`) carry natural pressroom micro-variation.
- *  5. **Photographic Platen Impression Relief + Soft Capillary Halo**: Clipped inner top-left platen
- *     shadow, whisper-soft sunlit lower-right cotton shoulder, and fiber-modulated optical ink-bleed aura.
+ * Couples EVERY printed letter, numeral, border, and rule directly to the active paper stock's
+ * 1:1 photographic heightfield via `<feImage>` (`paperMapUrl`) so ink physically interacts with paper:
+ *  1. **1:1 Paper-Grain Capillary Level-Set**: Softens sharp digital vector corners into organic
+ *     wet-ink traps & microscopic cotton-fiber absorption along straight cast-metal stems.
+ *  2. **Paper Texture Inside Every Ink Stroke**: Real 1:1 cotton valleys, laid wire ribs, and
+ *     dry-ink micro-salting break authentically through the interior of every letter & rule.
+ *  3. **Letterpress Ink-Squeeze Perimeter Bead ("Squash Ring")**: Platen pressure squeezes wet
+ *     ink outward into a visibly richer, denser perimeter rim framing the paper-textured interior.
+ *  4. **Visible Wet Capillary Ink Bleed**: Fluid ink feathers softly outward along real cotton
+ *     capillaries (driven by `bleed` & inverse `viscosity`).
+ *  5. **Physical 3D Platen Impression**: Clipped top-left recessed cavity shadow + bright sunlit
+ *     lower-right cotton ridge + subtle outer paper compression dip.
  */
 export declare function buildAnalogInkFilterMarkup(filterId: string, params: {
     edgeFreq: number;
@@ -42,6 +43,7 @@ export declare function buildAnalogInkFilterMarkup(filterId: string, params: {
     rollerVariation: number;
     polarity: PressPolarity;
     seed: number;
+    paperMapUrl?: string;
     anisotropicWood?: boolean;
     misoX?: number;
     misoY?: number;
@@ -57,6 +59,7 @@ export declare function resolveCustomInkParams(params: CustomInkParams, defaults
     polarity: PressPolarity;
     intensity: number;
     seed: number;
+    paperMapUrl?: string;
 }): {
     key: string;
     markupParams: Parameters<typeof buildAnalogInkFilterMarkup>[1];
@@ -64,7 +67,7 @@ export declare function resolveCustomInkParams(params: CustomInkParams, defaults
     blendMode: "multiply" | "normal";
 };
 /**
- * Generates all 9 built-in optical printmaking filters (`body-press`, `letterpress`,
+ * Generates all 9 built-in paper-coupled optical printmaking filters (`body-press`, `letterpress`,
  * `ink-bleed`, `colored-ink`, `lithograph`, `woodblock`, `rubber-stamp`, `risograph`, `copperplate`).
  */
 export declare function buildInkShaderDefsMarkup(options?: InkShaderPlateOptions): string;
@@ -85,5 +88,6 @@ export declare function upsertCustomInkFilter(params: CustomInkParams, options?:
     polarity?: PressPolarity;
     intensity?: number;
     seed?: number;
+    paperMapUrl?: string;
 }): CompiledInkBinding;
 //# sourceMappingURL=inkShaders.d.ts.map
