@@ -15,8 +15,8 @@ export const INK_TYPES: Record<InkType, InkTypeProfile> = {
   carbon: {
     id: "carbon",
     label: "Lampblack Carbon",
-    lightColor: "#191714",
-    darkColor: "#ECE6D8",
+    lightColor: "#18191B",
+    darkColor: "#ECEAE4",
     defaultViscosity: 0.72,
     defaultBleed: 0.34,
     defaultTooth: 0.28,
@@ -24,9 +24,9 @@ export const INK_TYPES: Record<InkType, InkTypeProfile> = {
   },
   vermilion: {
     id: "vermilion",
-    label: "Cinnabar Vermilion",
-    lightColor: "#B32822",
-    darkColor: "#E8645A",
+    label: "Madder Carmine",
+    lightColor: "#A02C2D",
+    darkColor: "#E06C65",
     defaultViscosity: 0.52,
     defaultBleed: 0.44,
     defaultTooth: 0.36,
@@ -34,9 +34,9 @@ export const INK_TYPES: Record<InkType, InkTypeProfile> = {
   },
   prussian: {
     id: "prussian",
-    label: "Prussian Blueprint Teal",
-    lightColor: "#0B5856",
-    darkColor: "#5BB5AE",
+    label: "Prussian Indigo",
+    lightColor: "#1C3F6E",
+    darkColor: "#78A5DC",
     defaultViscosity: 0.46,
     defaultBleed: 0.48,
     defaultTooth: 0.34,
@@ -44,9 +44,9 @@ export const INK_TYPES: Record<InkType, InkTypeProfile> = {
   },
   ochre: {
     id: "ochre",
-    label: "Raw Umber Ochre",
-    lightColor: "#855718",
-    darkColor: "#D7A24E",
+    label: "Raw Sienna Ochre",
+    lightColor: "#8F5E1A",
+    darkColor: "#D9A754",
     defaultViscosity: 0.56,
     defaultBleed: 0.38,
     defaultTooth: 0.40,
@@ -54,9 +54,9 @@ export const INK_TYPES: Record<InkType, InkTypeProfile> = {
   },
   verdigris: {
     id: "verdigris",
-    label: "Copper Verdigris",
-    lightColor: "#2B5641",
-    darkColor: "#70B591",
+    label: "Botanical Verdigris",
+    lightColor: "#255342",
+    darkColor: "#6BB394",
     defaultViscosity: 0.50,
     defaultBleed: 0.42,
     defaultTooth: 0.35,
@@ -64,9 +64,9 @@ export const INK_TYPES: Record<InkType, InkTypeProfile> = {
   },
   sepia: {
     id: "sepia",
-    label: "Iron Gall Sepia",
-    lightColor: "#3D3225",
-    darkColor: "#C8BBA6",
+    label: "Walnut Iron-Gall Sepia",
+    lightColor: "#4A3624",
+    darkColor: "#CBBBA4",
     defaultViscosity: 0.34,
     defaultBleed: 0.58,
     defaultTooth: 0.30,
@@ -74,9 +74,9 @@ export const INK_TYPES: Record<InkType, InkTypeProfile> = {
   },
   chalk: {
     id: "chalk",
-    label: "Bone Chalk Litho",
-    lightColor: "#F5F0E3",
-    darkColor: "#F0EAD9",
+    label: "White Chalk Litho",
+    lightColor: "#F6F3EC",
+    darkColor: "#F2EFE7",
     defaultViscosity: 0.80,
     defaultBleed: 0.18,
     defaultTooth: 0.48,
@@ -96,17 +96,17 @@ export const INK_TYPES: Record<InkType, InkTypeProfile> = {
 
 /**
  * Calibrated archival paper stock recipes modeled on real 600dpi scanned
- * Arches / Hahnemühle 300gsm cotton rag, European laid mould-made, cold-press tooth,
- * 1923 Weimar wood-pulp broadsheet newsprint, darkroom Bavarian limestone, and bookcloth linen.
+ * 300gsm cotton rag, European laid mould-made, cold-press watercolor tooth,
+ * aged wood-pulp newsprint, darkroom Bavarian limestone, and bookcloth linen.
  */
 export const PAPER_STOCKS: Record<PaperStock, PaperStockRecipe> = {
   "cotton-rag": {
     id: "cotton-rag",
     label: "300gsm Cotton Rag",
-    description: "Warm uncoated 100% cotton rag broadsheet with smooth photographic felt undulations, organic curved cellulose fibers, and raw-linen flecks.",
+    description: "Natural uncoated 100% cotton rag sheet with smooth photographic felt undulations, organic curved cellulose fibers, and raw-linen flecks.",
     polarity: "light",
-    baseRgb: [237, 231, 217], // #EDE7D9
-    cloudRgb: [221, 212, 193],
+    baseRgb: [244, 240, 231], // #F4F0E7
+    cloudRgb: [228, 221, 206],
     relief: 0.72,
     cloudStrength: 0.42,
     tooth: 0.52,
@@ -122,10 +122,10 @@ export const PAPER_STOCKS: Record<PaperStock, PaperStockRecipe> = {
   "laid-archival": {
     id: "laid-archival",
     label: "Laid Archival",
-    description: "Mould-made European laid paper with organic brass-wire horizontal ribs, vertical chain impressions, and warm cotton deckle clouds.",
+    description: "Mould-made European laid paper with organic brass-wire horizontal ribs, vertical chain impressions, and soft cotton deckle clouds.",
     polarity: "light",
-    baseRgb: [241, 236, 224], // #F1ECE0
-    cloudRgb: [224, 216, 198],
+    baseRgb: [247, 244, 236], // #F7F4EC
+    cloudRgb: [231, 224, 209],
     relief: 0.68,
     cloudStrength: 0.36,
     tooth: 0.42,
@@ -143,8 +143,8 @@ export const PAPER_STOCKS: Record<PaperStock, PaperStockRecipe> = {
     label: "Cold-Press Heavy",
     description: "Deep-tooth 400gsm cold-press intaglio & letterpress stock with pronounced smooth raking-light valleys and rich cotton nap.",
     polarity: "light",
-    baseRgb: [235, 229, 214], // #EBE5D6
-    cloudRgb: [215, 205, 185],
+    baseRgb: [241, 237, 226], // #F1EDE2
+    cloudRgb: [222, 214, 196],
     relief: 0.96,
     cloudStrength: 0.48,
     tooth: 0.82,
@@ -157,13 +157,13 @@ export const PAPER_STOCKS: Record<PaperStock, PaperStockRecipe> = {
     fleckOpacity: 0.38,
     tileCssSize: 337,
   },
-  "newsprint-1923": {
-    id: "newsprint-1923",
-    label: "1923 Weimar Newsprint",
-    description: "Aged mechanical wood-pulp exhibition broadsheet with warm ochre mottling, archival foxing blooms, dense lignin shives, and directional press grain.",
+  "aged-newsprint": {
+    id: "aged-newsprint",
+    label: "Aged Wood-Pulp Newsprint",
+    description: "Vintage mechanical wood-pulp press stock with warm mottling, archival foxing blooms, dense lignin shives, and directional press grain.",
     polarity: "light",
-    baseRgb: [228, 219, 199], // #E4DBC7
-    cloudRgb: [204, 190, 162],
+    baseRgb: [234, 227, 210], // #EAE3D2
+    cloudRgb: [211, 198, 173],
     relief: 0.62,
     cloudStrength: 0.64,
     tooth: 0.66,
@@ -179,10 +179,10 @@ export const PAPER_STOCKS: Record<PaperStock, PaperStockRecipe> = {
   "darkroom-litho": {
     id: "darkroom-litho",
     label: "Darkroom Litho Stone",
-    description: "Obsidian warm charcoal cotton & Bavarian limestone grain for dark-mode letterpress with smooth bone-chalk mineral tooth.",
+    description: "Deep slate-charcoal Bavarian limestone grain for dark-mode printmaking with smooth chalk mineral tooth.",
     polarity: "dark",
-    baseRgb: [20, 19, 17], // #141311
-    cloudRgb: [33, 30, 26],
+    baseRgb: [24, 25, 28], // #18191C
+    cloudRgb: [37, 38, 42],
     relief: 0.66,
     cloudStrength: 0.46,
     tooth: 0.54,
@@ -198,10 +198,10 @@ export const PAPER_STOCKS: Record<PaperStock, PaperStockRecipe> = {
   "linen-binding": {
     id: "linen-binding",
     label: "Archival Bookcloth Linen",
-    description: "Tightly woven archival bookbinder's linen spine with smooth warp/weft cylinders, subtle sizing sheen, and slub thread variation.",
+    description: "Tightly woven archival bookbinder's linen cloth with smooth warp/weft cylinders, subtle sizing sheen, and slub thread variation.",
     polarity: "light",
-    baseRgb: [223, 215, 200],
-    cloudRgb: [206, 197, 179],
+    baseRgb: [228, 224, 214], // #E4E0D6
+    cloudRgb: [212, 206, 193],
     relief: 0.78,
     cloudStrength: 0.24,
     tooth: 0.30,
@@ -217,9 +217,8 @@ export const PAPER_STOCKS: Record<PaperStock, PaperStockRecipe> = {
 };
 
 /**
- * Physically-calibrated analog printmaking ink shader presets.
- * ALL frequencies are strictly sub-Nyquist (<= 0.24) and pre-smoothed so typography
- * NEVER exhibits 1px digital bitmap pixelation on 1x or 2x Retina displays.
+ * Physically-calibrated optical printmaking ink shader presets.
+ * Zero `<feDisplacementMap>` and zero `<feMorphology>`; strictly sub-Nyquist (<= 0.24).
  */
 export const INK_SHADERS: Record<Exclude<InkEffect, "none">, InkShaderRecipe> = {
   "body-press": {
@@ -257,7 +256,7 @@ export const INK_SHADERS: Record<Exclude<InkEffect, "none">, InkShaderRecipe> = 
   "ink-bleed": {
     id: "ink-bleed",
     label: "Capillary Ink Bleed (Low-Viscosity Wet)",
-    description: "Fluid press ink wicking smoothly into uncoated cotton rag capillaries with organic fiber feathering, corner ink-trap pooling, and uneven brayer pressure.",
+    description: "Fluid press ink wicking smoothly into uncoated cotton rag capillaries with organic fiber feathering, corner ink-trap rounding, and uneven brayer pressure.",
     edgeFreq: 0.044,
     edgeScale: 1.48,
     bleedStdDev: 0.76,
@@ -272,8 +271,8 @@ export const INK_SHADERS: Record<Exclude<InkEffect, "none">, InkShaderRecipe> = 
   },
   "colored-ink": {
     id: "colored-ink",
-    label: "Mineral Pigment Ink (Vermilion / Prussian / Ochre)",
-    description: "Medium-viscosity translucent mineral oil ink showing smooth cotton paper grain through the pigment with an oily edge bead and zero black fringe.",
+    label: "Mineral Pigment Ink (Carmine / Indigo / Ochre)",
+    description: "Medium-viscosity translucent mineral oil ink showing smooth cotton paper grain through the pigment with an oily edge bead and zero muddy black fringe.",
     edgeFreq: 0.052,
     edgeScale: 0.84,
     bleedStdDev: 0.46,
@@ -304,8 +303,8 @@ export const INK_SHADERS: Record<Exclude<InkEffect, "none">, InkShaderRecipe> = 
   },
   woodblock: {
     id: "woodblock",
-    label: "Constructivist Woodblock",
-    description: "Carved relief woodcut print with smooth anisotropic horizontal woodgrain channels and bold hand-brayered ink edges.",
+    label: "Relief Woodblock",
+    description: "Carved end-grain woodcut impression with smooth anisotropic horizontal woodgrain channels and bold hand-brayered tonal variation.",
     edgeFreq: 0.036,
     edgeScale: 1.28,
     bleedStdDev: 0.26,
@@ -321,7 +320,7 @@ export const INK_SHADERS: Record<Exclude<InkEffect, "none">, InkShaderRecipe> = 
   "rubber-stamp": {
     id: "rubber-stamp",
     label: "Pressroom Stamp",
-    description: "Archival folio rubber/metal press stamp with organic porous ink voids, compressed smooth perimeter bead, and hand-stamped wobble.",
+    description: "Archival rubber/metal press stamp with organic porous ink texture and compressed smooth perimeter bead.",
     edgeFreq: 0.058,
     edgeScale: 1.15,
     bleedStdDev: 0.34,
@@ -349,12 +348,12 @@ export const INK_SHADERS: Record<Exclude<InkEffect, "none">, InkShaderRecipe> = 
     rollerVariation: 0.50,
     misoX: 1.25,
     misoY: 0.85,
-    overprintColor: "#B82924",
+    overprintColor: "#A02C2D",
   },
-  "folio-etch": {
-    id: "folio-etch",
+  copperplate: {
+    id: "copperplate",
     label: "Copperplate Etch",
-    description: "Delicate drypoint / copperplate engraving micro-wobble and burr modulation for hairline rules, borders, and fine technical plots.",
+    description: "Delicate intaglio / copperplate engraving ink absorption and burr modulation for hairline rules, borders, and fine technical linework.",
     edgeFreq: 0.075,
     edgeScale: 0.52,
     bleedStdDev: 0.16,

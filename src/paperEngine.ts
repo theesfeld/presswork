@@ -386,20 +386,20 @@ function overlayPhotographicFibersAndPatina(
   const megapixels = (w * h) / (1024 * 1024);
   const fiberTotal = Math.round(recipe.fiberCount * megapixels * 1.45);
   const fleckTotal = Math.round(recipe.fleckCount * megapixels * 1.35);
-  const hasGrainBias = recipe.id === "newsprint-1923" || recipe.id === "laid-archival";
+  const hasGrainBias = recipe.id === "aged-newsprint" || recipe.id === "laid-archival";
 
   ctx.save();
   ctx.lineCap = "round";
 
   // 1. Aperiodic organic broadsheet aging clouds & soft handling/press-bed impression bands
   if (aperiodic) {
-    const cloudCount = recipe.id === "newsprint-1923" ? 26 : 16;
+    const cloudCount = recipe.id === "aged-newsprint" ? 26 : 16;
     for (let i = 0; i < cloudCount; i++) {
       const cx = rand() * w;
       const cy = rand() * h;
       const rad = 90 + rand() * 260;
       const warm = rand() > 0.36;
-      const a = clamp01((recipe.id === "newsprint-1923" ? 0.068 : 0.038) * (0.45 + rand() * 0.8) * intensity);
+      const a = clamp01((recipe.id === "aged-newsprint" ? 0.068 : 0.038) * (0.45 + rand() * 0.8) * intensity);
       const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, rad);
       if (isDark) {
         const rgb = warm ? "232, 222, 204" : "4, 3, 3";
@@ -417,7 +417,7 @@ function overlayPhotographicFibersAndPatina(
     }
 
     // Subtle organic press-bed / broadsheet fold impression
-    const creaseCount = recipe.id === "newsprint-1923" ? 3 : 2;
+    const creaseCount = recipe.id === "aged-newsprint" ? 3 : 2;
     for (let i = 0; i < creaseCount; i++) {
       const y0 = (0.2 + rand() * 0.6) * h;
       const y1 = y0 + (rand() - 0.5) * 60;
@@ -443,8 +443,8 @@ function overlayPhotographicFibersAndPatina(
     }
   }
 
-  // 2. Delicate warm archival foxing blooms on 1923 Weimar Newsprint
-  if (recipe.id === "newsprint-1923" && !isDark) {
+  // 2. Delicate warm archival foxing blooms on aged wood-pulp newsprint
+  if (recipe.id === "aged-newsprint" && !isDark) {
     const foxCount = Math.round(28 * megapixels);
     for (let i = 0; i < foxCount; i++) {
       const fx = rand() * w;
@@ -587,7 +587,7 @@ function synthesizeInternal(options: SynthesizePaperOptions, aperiodic: boolean)
   const recipe = PAPER_STOCKS[options.stock] ?? PAPER_STOCKS["cotton-rag"];
   const width = Math.max(128, Math.min(2400, Math.round(options.width ?? options.size ?? (aperiodic ? 1600 : 512))));
   const height = Math.max(128, Math.min(1800, Math.round(options.height ?? options.size ?? (aperiodic ? 1050 : 512))));
-  const seed = Math.round(options.seed ?? 1923);
+  const seed = Math.round(options.seed ?? 1450);
   const intensity = clamp01((options.intensity ?? 1.0) / 1.6) * 1.6;
   const output = options.output ?? "data-url";
   const backendPref = options.backend ?? "auto";
@@ -727,7 +727,7 @@ export function synthesizeFullSheetScanOverprint(options: {
   const stock = options.stock ?? "cotton-rag";
   const w = Math.max(320, Math.min(2000, Math.round(options.width ?? 1440)));
   const h = Math.max(240, Math.min(1400, Math.round(options.height ?? 960)));
-  const seed = Math.round(options.seed ?? 1923) + 4999;
+  const seed = Math.round(options.seed ?? 1450) + 4999;
   const intensity = clamp01((options.intensity ?? 1.0) / 1.6) * 1.6;
   const output = options.output ?? "data-url";
   const isDark = polarity === "dark";
@@ -768,7 +768,7 @@ export function synthesizeFullSheetScanOverprint(options: {
   ctx.fillRect(0, 0, w, h);
 
   // 2. Soft organic non-repeating cotton tooth specks (anti-aliased circles, NEVER pixelated rectangles!)
-  const speckCount = Math.round((stock === "newsprint-1923" ? 2800 : 1900) * Math.min(intensity, 1.3));
+  const speckCount = Math.round((stock === "aged-newsprint" ? 2800 : 1900) * Math.min(intensity, 1.3));
   for (let i = 0; i < speckCount; i++) {
     const x = rand() * w;
     const y = rand() * h;

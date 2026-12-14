@@ -64,8 +64,8 @@ export declare function resolveCustomInkParams(params: CustomInkParams, defaults
     blendMode: "multiply" | "normal";
 };
 /**
- * Generates all 9 built-in smooth analog printmaking filters (`body-press`, `letterpress`,
- * `ink-bleed`, `colored-ink`, `lithograph`, `woodblock`, `rubber-stamp`, `risograph`, `folio-etch`).
+ * Generates all 9 built-in optical printmaking filters (`body-press`, `letterpress`,
+ * `ink-bleed`, `colored-ink`, `lithograph`, `woodblock`, `rubber-stamp`, `risograph`, `copperplate`).
  */
 export declare function buildInkShaderDefsMarkup(options?: InkShaderPlateOptions): string;
 /** Returns the CSS `url(#...)` filter reference string for a given ink effect. */

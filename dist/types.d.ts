@@ -1,11 +1,11 @@
 /**
- * @theesfeld/presswork v0.3.0 — True Non-Repeating Photographic Paper &
- * Per-Element Viscosity / Bleed / Pressure Mechanical Printmaking Shader Types
+ * @theesfeld/presswork v0.4.0 — True Non-Repeating Photographic Paper &
+ * Zero-Displacement Capillary Level-Set Printmaking Shader Types
  */
 /** Built-in archival paper stocks synthesized procedurally via WebGL2 / Canvas2D. */
-export type PaperStock = "cotton-rag" | "laid-archival" | "cold-press" | "newsprint-1923" | "darkroom-litho" | "linen-binding";
+export type PaperStock = "cotton-rag" | "laid-archival" | "cold-press" | "aged-newsprint" | "darkroom-litho" | "linen-binding";
 /** Built-in mechanical printmaking & viscosity-aware ink-on-paper shader presets. */
-export type InkEffect = "body-press" | "letterpress" | "ink-bleed" | "colored-ink" | "lithograph" | "woodblock" | "rubber-stamp" | "risograph" | "folio-etch" | "none";
+export type InkEffect = "body-press" | "letterpress" | "ink-bleed" | "colored-ink" | "lithograph" | "woodblock" | "rubber-stamp" | "risograph" | "copperplate" | "none";
 /** Physical pigment ink chemistry presets controlling warmth, translucency & bleed tint. */
 export type InkType = "carbon" | "vermilion" | "prussian" | "ochre" | "verdigris" | "sepia" | "chalk" | "custom";
 /** Polarity of the press substrate (controls deboss highlight/shadow & stone grain inversion). */
@@ -123,9 +123,9 @@ export interface SynthesizePaperOptions {
     height?: number;
     /** Square tile shorthand for `synthesizePaperTile()` (default: 512). */
     size?: number;
-    /** Deterministic PRNG seed (default: 1923). */
+    /** Deterministic PRNG seed (default: 1450). */
     seed?: number;
-    /** Override base paper color hex (e.g. "#EDE7D9" or "#141311") to match host design tokens. */
+    /** Override base paper color hex (e.g. "#F4F0E7" or "#18191C") to match host design tokens. */
     baseColor?: string;
     /** Optional explicit polarity override. */
     polarity?: PressPolarity;
@@ -170,7 +170,7 @@ export interface PressworkConfig {
     surfaceColor?: string;
     /** Override spine/rail hex to match host linen spine color. */
     spineColor?: string;
-    /** Deterministic seed for reproducible print plates (default: 1923). */
+    /** Deterministic seed for reproducible print plates (default: 1450). */
     seed?: number;
     /** Full-sheet physical width in pixels for true zero-repetition substrate (default: 1600). */
     sheetWidth?: number;

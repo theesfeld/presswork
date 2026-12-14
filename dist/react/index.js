@@ -8,7 +8,7 @@ const PressworkContext = createContext(null);
  * React 18/19 (Next.js App Router compatible) Provider that mounts `@theesfeld/presswork`
  * non-repeating paper substrates & per-element mechanical printmaking shaders cleanly once.
  */
-export const PressworkProvider = ({ children, stock: propStock = "cotton-rag", surfaceStock, spineStock = "linen-binding", polarity: propPolarity = "light", enabled: propEnabled = true, paperIntensity: propPaperIntensity = 1.0, inkIntensity: propInkIntensity = 1.0, bgColor, surfaceColor, spineColor, seed = 1923, sheetWidth = 1600, sheetHeight = 1050, tileSize = 512, filterPrefix = "pw", target, }) => {
+export const PressworkProvider = ({ children, stock: propStock = "cotton-rag", surfaceStock, spineStock = "linen-binding", polarity: propPolarity = "light", enabled: propEnabled = true, paperIntensity: propPaperIntensity = 1.0, inkIntensity: propInkIntensity = 1.0, bgColor, surfaceColor, spineColor, seed = 1450, sheetWidth = 1600, sheetHeight = 1050, tileSize = 512, filterPrefix = "pw", target, }) => {
     const [stock, setStock] = useState(propStock);
     const [polarity, setPolarity] = useState(propPolarity);
     const [enabled, setEnabled] = useState(propEnabled);
@@ -141,7 +141,7 @@ export function usePresswork() {
             paperIntensity: 1,
             inkIntensity: 1,
             filterPrefix: "pw",
-            seed: 1923,
+            seed: 1450,
             setStock: () => { },
             setPolarity: () => { },
             setEnabled: () => { },
@@ -162,7 +162,7 @@ const INK_CLASS = {
     woodblock: "pw-ink-woodblock",
     "rubber-stamp": "pw-ink-stamp",
     risograph: "pw-ink-risograph",
-    "folio-etch": "pw-ink-etch",
+    copperplate: "pw-ink-etch",
     none: "",
 };
 /**

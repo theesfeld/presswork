@@ -3,139 +3,158 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>@theesfeld/presswork v0.4.0 — Zero-Repetition Paper &amp; Zero-Displacement Typepress Specimen</title>
+  <title>@theesfeld/presswork — Photorealistic Paper &amp; Printmaking Shader Specimen</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62.5..125,400..900&family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..700,0..100,0..1;1,9..144,300..700,0..100,0..1&family=IBM+Plex+Mono:wght@400;600&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,400;1,600&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../dist/styles.css" />
   <style>
     * { box-sizing: border-box; }
     body {
       margin: 0;
       min-height: 100svh;
-      background-color: #EDE7D9;
-      color: #191714;
-      font-family: 'Newsreader', Georgia, serif;
+      background-color: #F4F0E7;
+      color: #18191B;
+      font-family: 'EB Garamond', Georgia, serif;
       transition: background-color 180ms ease, color 180ms ease;
     }
     html[data-presswork-polarity="dark"] body {
-      background-color: #141311;
-      color: #EFE9DC;
+      background-color: #18191C;
+      color: #ECEAE4;
     }
     .wrap {
       max-width: 1180px;
       margin: 0 auto;
-      padding: 28px 28px 64px;
+      padding: 28px 30px 60px;
     }
     .controls {
       display: flex;
       flex-wrap: wrap;
       gap: 12px;
       align-items: center;
-      padding: 12px 16px;
-      border: 1.5px solid currentColor;
-      margin-bottom: 28px;
-      font-family: 'IBM Plex Mono', ui-monospace, monospace;
-      font-size: 12px;
+      padding: 10px 14px;
+      border: 1px solid rgba(24, 25, 27, 0.35);
+      margin-bottom: 24px;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 11.5px;
+    }
+    html[data-presswork-polarity="dark"] .controls {
+      border-color: rgba(236, 234, 228, 0.28);
     }
     .controls select, .controls button, .controls input[type="range"] {
       font-family: inherit;
-      font-size: 12px;
+      font-size: 11.5px;
       padding: 4px 8px;
       border: 1px solid currentColor;
       background: transparent;
       color: inherit;
       cursor: pointer;
     }
-    .broadsheet {
-      border: 2px solid currentColor;
-      padding: 36px 42px;
+    .sheet {
+      border-top: 3px double currentColor;
+      border-bottom: 3px double currentColor;
+      padding: 34px 40px 38px;
     }
-    .kicker {
-      font-family: 'IBM Plex Mono', ui-monospace, monospace;
-      font-size: 10.5px;
-      letter-spacing: 0.16em;
+    .header-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 10px;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
-      opacity: 0.82;
-      margin-bottom: 8px;
+      opacity: 0.72;
+      margin-bottom: 14px;
     }
     .masthead {
-      margin: 0 0 14px;
-      font-size: clamp(46px, 6.2vw, 80px);
-      line-height: 0.9;
-      letter-spacing: -0.035em;
+      margin: 0 0 12px;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(48px, 6.4vw, 82px);
+      font-weight: 700;
+      line-height: 0.94;
+      letter-spacing: -0.02em;
     }
     .masthead em {
-      font-family: 'Fraunces', Georgia, serif;
       font-style: italic;
-      font-weight: 360;
-      padding-right: 0.08em;
+      font-weight: 400;
+      margin-right: 0.06em;
     }
-    .masthead strong {
-      font-family: 'Archivo', sans-serif;
-      font-weight: 900;
-      font-stretch: 66%;
-      text-transform: uppercase;
+    .lead {
+      font-family: 'EB Garamond', Georgia, serif;
+      font-size: 19px;
+      line-height: 1.5;
+      margin: 12px 0 24px;
+      max-width: 74ch;
     }
-    .editorial-lead {
-      font-family: 'Newsreader', Georgia, serif;
-      font-size: 17px;
-      line-height: 1.52;
-      margin: 14px 0 22px;
-      max-width: 78ch;
+    .rule {
+      border: 0;
+      border-top: 1px solid currentColor;
+      opacity: 0.35;
+      margin: 0 0 24px;
     }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 24px;
-      margin-top: 22px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 28px 30px;
     }
     .specimen {
-      border-top: 2px solid currentColor;
-      padding-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(128, 128, 128, 0.38);
+    }
+    .kicker {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 9.5px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      opacity: 0.7;
+      margin-bottom: 8px;
     }
     .specimen-title {
-      font-family: 'Archivo', sans-serif;
-      font-weight: 900;
-      font-stretch: 70%;
-      font-size: 36px;
-      line-height: 0.96;
-      margin: 8px 0 10px;
-      text-transform: uppercase;
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      font-weight: 700;
+      font-size: 29px;
+      line-height: 1.02;
+      letter-spacing: -0.025em;
+      margin: 4px 0 10px;
     }
-    .specimen-num {
-      font-family: 'Archivo', sans-serif;
-      font-weight: 900;
-      font-stretch: 68%;
-      font-size: 54px;
-      line-height: 0.95;
-      margin: 6px 0;
+    .specimen-serif {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-weight: 700;
+      font-size: 40px;
+      line-height: 0.96;
+      letter-spacing: -0.015em;
+      margin: 2px 0 10px;
     }
     .stamp-badge {
       display: inline-block;
-      border: 2px solid #B32822;
-      color: #B32822;
-      padding: 4px 12px;
-      font-family: 'IBM Plex Mono', ui-monospace, monospace;
-      font-weight: 600;
-      letter-spacing: 0.14em;
-      font-size: 12px;
+      border: 1.8px solid #1C3F6E;
+      color: #1C3F6E;
+      padding: 4px 11px;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-weight: 500;
+      letter-spacing: 0.13em;
+      font-size: 11px;
       text-transform: uppercase;
-      transform: rotate(-1.5deg);
+      transform: rotate(-1.2deg);
+    }
+    html[data-presswork-polarity="dark"] .stamp-badge {
+      border-color: #78A5DC;
+      color: #78A5DC;
     }
     .meta {
-      font-family: 'Newsreader', Georgia, serif;
-      font-size: 14px;
-      line-height: 1.48;
+      font-family: 'EB Garamond', Georgia, serif;
+      font-size: 15.5px;
+      line-height: 1.46;
       margin: 6px 0 0;
     }
     .var-pill {
       display: inline-block;
-      margin-top: 6px;
-      font-family: 'IBM Plex Mono', ui-monospace, monospace;
-      font-size: 10px;
-      letter-spacing: 0.04em;
-      opacity: 0.78;
+      margin-top: 7px;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 9.5px;
+      letter-spacing: 0.03em;
+      opacity: 0.68;
     }
   </style>
 </head>
@@ -148,7 +167,7 @@
           <option value="cotton-rag" selected>300gsm Cotton Rag</option>
           <option value="laid-archival">Laid Archival</option>
           <option value="cold-press">Cold-Press Heavy</option>
-          <option value="newsprint-1923">1923 Weimar Newsprint</option>
+          <option value="aged-newsprint">Aged Wood-Pulp Newsprint</option>
           <option value="linen-binding">Archival Bookcloth Linen</option>
           <option value="darkroom-litho">Darkroom Litho Stone</option>
         </select>
@@ -164,58 +183,61 @@
       <button id="toggleBtn" type="button">PRESS: ON</button>
     </div>
 
-    <main class="broadsheet pw-paper-sheet">
-      <div class="kicker pw-ink-body">PLATE 01 · TRUE ZERO-REPETITION FULL-SHEET COTTON PAPER · SUB-NYQUIST ANALOG TYPEPRESS</div>
-      <h1 class="masthead" data-pw-ink="ink-bleed" data-pw-ink-type="carbon" data-pw-viscosity="0.32" data-pw-bleed="0.72" data-pw-pressure="0.88" data-pw-roller="0.58"><em>Weimar</em> <strong>PRESSWORK</strong></h1>
-      <p class="editorial-lead pw-ink-body">
-        Set in hot-metal movable type and pulled on a single continuous non-repeating 300gsm cotton rag sheet. Even body paragraphs carry delicate kiss-impression platen bite, warm lampblack capillary softness, and subtle uneven brayer pressure—never sterile digital vector text.
+    <main class="sheet">
+      <div class="header-meta pw-ink-body">
+        <span>SPECIMEN SHEET NO. 04 · @THEESFELD/PRESSWORK</span>
+        <span>NON-REPEATING FULL-SHEET PAPER · ZERO-DISPLACEMENT CAPILLARY INK</span>
+      </div>
+      <h1 class="masthead" data-pw-ink="ink-bleed" data-pw-ink-type="carbon" data-pw-viscosity="0.34" data-pw-bleed="0.70" data-pw-pressure="0.88" data-pw-roller="0.56"><em>Presswork</em> Type Specimen</h1>
+      <p class="lead pw-ink-body">
+        Pulled on a single continuous non-repeating sheet of 300gsm uncoated cotton rag with zero tiling and zero pixel-shifting displacement. Headlines, numerals, mineral pigments, and body copy absorb optically into the paper fibers under physical platen impression and uneven cylinder inking.
       </p>
-      <hr class="pw-deboss-rule" />
+      <hr class="rule" />
 
       <div class="grid">
         <section class="specimen">
           <div class="kicker pw-ink-body">01 · HEAVY CARBON LETTERPRESS</div>
-          <div class="specimen-title" data-pw-ink="letterpress" data-pw-ink-type="carbon" data-pw-viscosity="0.85" data-pw-bleed="0.28" data-pw-pressure="0.95" data-pw-tooth="0.26">HEIDELBERG PLATEN</div>
-          <p class="meta pw-ink-body">Stiff linseed carbon ink pressed hard under platen load: smooth analog perimeter squeeze bead, inner cavity deboss, and sunlit lower cotton rim.</p>
-          <span class="var-pill pw-ink-body">viscosity=0.85 · bleed=0.28 · pressure=0.95</span>
+          <div class="specimen-title" data-pw-ink="letterpress" data-pw-ink-type="carbon" data-pw-viscosity="0.86" data-pw-bleed="0.26" data-pw-pressure="0.95" data-pw-tooth="0.26">PLATEN IMPRESSION</div>
+          <p class="meta pw-ink-body">Stiff linseed carbon ink pressed firmly under platen load: straight cast-metal stems, smooth ink-squeeze perimeter bead, and sunlit cotton rim.</p>
+          <span class="var-pill pw-ink-body">viscosity=0.86 · bleed=0.26 · pressure=0.95</span>
         </section>
 
         <section class="specimen">
-          <div class="kicker pw-ink-body">02 · LOW-VISCOSITY WET CAPILLARY BLEED</div>
-          <div class="specimen-title" data-pw-ink="ink-bleed" data-pw-ink-type="sepia" data-pw-viscosity="0.18" data-pw-bleed="0.88" data-pw-pressure="0.70" data-pw-tooth="0.30">WET IRON GALL</div>
-          <p class="meta pw-ink-body">Fluid low-viscosity iron gall sepia ink wicking smoothly into uncoated rag fibers—zero pixel stair-stepping or bitmap static.</p>
+          <div class="kicker pw-ink-body">02 · LOW-VISCOSITY CAPILLARY BLEED</div>
+          <div class="specimen-title" data-pw-ink="ink-bleed" data-pw-ink-type="sepia" data-pw-viscosity="0.18" data-pw-bleed="0.88" data-pw-pressure="0.68" data-pw-tooth="0.30">WALNUT IRON GALL</div>
+          <p class="meta pw-ink-body">Fluid walnut iron-gall ink wicking organically into cotton rag fibers via continuous reaction-diffusion level-set optics.</p>
           <span class="var-pill pw-ink-body">inkType="sepia" · viscosity=0.18 · bleed=0.88</span>
         </section>
 
         <section class="specimen">
           <div class="kicker pw-ink-body">03 · BAVARIAN STONE LITHOGRAPH</div>
-          <div class="specimen-num" data-pw-ink="lithograph" data-pw-ink-type="carbon" data-pw-viscosity="0.62" data-pw-bleed="0.22" data-pw-pressure="0.0" data-pw-tooth="0.54">$5.14M</div>
-          <p class="meta pw-ink-body">Planographic Bavarian limestone tusche: flat stone (zero platen indentation) with velvety organic paper-tooth pits across monumental numerals.</p>
+          <div class="specimen-serif" data-pw-ink="lithograph" data-pw-ink-type="carbon" data-pw-viscosity="0.62" data-pw-bleed="0.22" data-pw-pressure="0.0" data-pw-tooth="0.54">Edition № 042</div>
+          <p class="meta pw-ink-body">Planographic limestone tusche: flat stone (zero platen indentation) with velvety natural limestone grain showing gently through strokes.</p>
           <span class="var-pill pw-ink-body">pressure=0.0 · tooth=0.54 · planographic</span>
         </section>
 
         <section class="specimen">
-          <div class="kicker pw-ink-body">04 · COLORED MINERAL PIGMENTS</div>
+          <div class="kicker pw-ink-body">04 · MINERAL PIGMENT INKS</div>
           <div class="specimen-title">
-            <span data-pw-ink="colored-ink" data-pw-ink-type="vermilion" data-pw-viscosity="0.48" data-pw-bleed="0.52" data-pw-pressure="0.72" data-pw-tooth="0.38">VERMILION</span>
-            <span data-pw-ink="colored-ink" data-pw-ink-type="prussian" data-pw-viscosity="0.40" data-pw-bleed="0.56" data-pw-pressure="0.66" data-pw-tooth="0.34"> TEAL</span>
+            <span data-pw-ink="colored-ink" data-pw-ink-type="prussian" data-pw-viscosity="0.42" data-pw-bleed="0.54" data-pw-pressure="0.68" data-pw-tooth="0.34">INDIGO</span>
+            <span data-pw-ink="colored-ink" data-pw-ink-type="vermilion" data-pw-viscosity="0.48" data-pw-bleed="0.50" data-pw-pressure="0.72" data-pw-tooth="0.36"> MADDER</span>
           </div>
-          <p class="meta pw-ink-body">Translucent mineral oil pigments soaking multiplicatively into cotton fibers with warm edge beads and zero muddy black fringes.</p>
-          <span class="var-pill pw-ink-body">inkType="vermilion" / "prussian" · multiply</span>
+          <p class="meta pw-ink-body">Translucent Prussian indigo and madder carmine oil pigments absorbing multiplicatively into paper fibers with natural edge density.</p>
+          <span class="var-pill pw-ink-body">inkType="prussian" / "vermilion" · multiply</span>
         </section>
 
         <section class="specimen">
-          <div class="kicker pw-ink-body">05 · CONSTRUCTIVIST WOODBLOCK</div>
-          <div class="specimen-title pw-ink-woodblock">BAUHAUS 1923</div>
-          <p class="meta pw-ink-body">Carved end-grain woodcut impression with smooth anisotropic horizontal grain striations and hand-brayered tonal variation.</p>
+          <div class="kicker pw-ink-body">05 · RELIEF WOODBLOCK</div>
+          <div class="specimen-title pw-ink-woodblock">END-GRAIN CUT</div>
+          <p class="meta pw-ink-body">Carved end-grain boxwood block impression with subtle horizontal woodgrain tooth and hand-brayered tonal variation across strokes.</p>
           <span class="var-pill pw-ink-body">anisotropic grain · rollerVariation=0.68</span>
         </section>
 
         <section class="specimen">
-          <div class="kicker pw-ink-body">06 · RISOGRAPH &amp; ARCHIVAL STAMP</div>
-          <div class="specimen-title pw-ink-risograph" style="font-size: 30px; margin-bottom: 10px;">DUAL DRUM</div>
-          <div><span class="stamp-badge pw-ink-stamp">VERIFIED ARCHIVAL PROOF</span></div>
-          <p class="meta pw-ink-body">Subtractive multiply dual-drum overprint paired with a porous hand-pressed folio seal.</p>
+          <div class="kicker pw-ink-body">06 · RISOGRAPH &amp; ARCHIVE STAMP</div>
+          <div class="specimen-title pw-ink-risograph" style="font-size: 27px; margin-bottom: 10px;">DUAL DRUM</div>
+          <div><span class="stamp-badge pw-ink-stamp">ARCHIVE PROOF · 1894</span></div>
+          <p class="meta pw-ink-body">Subtractive multiply dual-drum registration paired with a porous hand-pressed ink stamp.</p>
         </section>
       </div>
     </main>
@@ -248,17 +270,18 @@
         enabled,
         paperIntensity: Number(pInt.value),
         inkIntensity: Number(iInt.value),
-        bgColor: polarity === "dark" ? "#141311" : undefined,
-        surfaceColor: polarity === "dark" ? "#1D1B18" : undefined,
       });
-      toggleBtn.textContent = enabled ? "PRESS: ON" : "PRESS: OFF";
     };
 
     stockEl.addEventListener("change", sync);
     polEl.addEventListener("change", sync);
     pInt.addEventListener("input", sync);
     iInt.addEventListener("input", sync);
-    toggleBtn.addEventListener("click", () => { enabled = !enabled; sync(); });
+    toggleBtn.addEventListener("click", () => {
+      enabled = !enabled;
+      toggleBtn.textContent = enabled ? "PRESS: ON" : "PRESS: OFF";
+      sync();
+    });
   </script>
 </body>
 </html>

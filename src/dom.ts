@@ -110,7 +110,7 @@ export function mountPresswork(initial: PressworkConfig = {}): PressworkHandle {
     bgColor: initial.bgColor,
     surfaceColor: initial.surfaceColor,
     spineColor: initial.spineColor,
-    seed: initial.seed ?? 1923,
+    seed: initial.seed ?? 1450,
     sheetWidth: initial.sheetWidth ?? 1600,
     sheetHeight: initial.sheetHeight ?? 1050,
     tileSize: initial.tileSize ?? 512,
@@ -234,7 +234,7 @@ export function mountPresswork(initial: PressworkConfig = {}): PressworkHandle {
     target.style.setProperty("--pw-ink-woodblock", getInkFilterUrl("woodblock", prefix));
     target.style.setProperty("--pw-ink-stamp", getInkFilterUrl("rubber-stamp", prefix));
     target.style.setProperty("--pw-ink-risograph", getInkFilterUrl("risograph", prefix));
-    target.style.setProperty("--pw-ink-etch", getInkFilterUrl("folio-etch", prefix));
+    target.style.setProperty("--pw-ink-etch", getInkFilterUrl("copperplate", prefix));
 
     // 3. Synthesize 100% NON-REPEATING full-sheet archival paper substrates (ZERO tiling!)
     const bgSheet = synthesizeFullSheetPaper({
@@ -253,7 +253,7 @@ export function mountPresswork(initial: PressworkConfig = {}): PressworkHandle {
       width: Math.round(config.sheetWidth * 0.85),
       height: Math.round(config.sheetHeight * 0.85),
       seed: config.seed + 37,
-      baseColor: config.surfaceColor ?? (config.polarity === "dark" ? "#1D1B18" : "#F5F1E6"),
+      baseColor: config.surfaceColor ?? (config.polarity === "dark" ? "#212226" : "#FAF8F3"),
       polarity: config.polarity,
       intensity: config.paperIntensity * 0.86,
       output: preferredOutput,
@@ -264,7 +264,7 @@ export function mountPresswork(initial: PressworkConfig = {}): PressworkHandle {
       width: 320,
       height: Math.min(config.sheetHeight, 1080),
       seed: config.seed + 71,
-      baseColor: config.spineColor ?? (config.polarity === "dark" ? "#181614" : "#DFD7C8"),
+      baseColor: config.spineColor ?? (config.polarity === "dark" ? "#1C1D20" : "#E4E0D6"),
       polarity: config.polarity,
       intensity: config.paperIntensity * 0.96,
       output: preferredOutput,

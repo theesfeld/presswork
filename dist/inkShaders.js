@@ -213,7 +213,7 @@ export function resolveCustomInkParams(params, defaults) {
         misoX: recipe.misoX ? recipe.misoX * k : 0,
         misoY: recipe.misoY ? recipe.misoY * k : 0,
         overprintColor: recipe.overprintColor,
-        isHairline: baseEffect === "folio-etch",
+        isHairline: baseEffect === "copperplate",
         inkType: params.inkType,
     };
     const q = (n) => Math.round(n * 100);
@@ -241,14 +241,14 @@ export function resolveCustomInkParams(params, defaults) {
     return { key, markupParams, inkColor, blendMode };
 }
 /**
- * Generates all 9 built-in smooth analog printmaking filters (`body-press`, `letterpress`,
- * `ink-bleed`, `colored-ink`, `lithograph`, `woodblock`, `rubber-stamp`, `risograph`, `folio-etch`).
+ * Generates all 9 built-in optical printmaking filters (`body-press`, `letterpress`,
+ * `ink-bleed`, `colored-ink`, `lithograph`, `woodblock`, `rubber-stamp`, `risograph`, `copperplate`).
  */
 export function buildInkShaderDefsMarkup(options = {}) {
     const prefix = sanitizeFilterPrefix(options.prefix);
     const k = clamp(options.intensity ?? 1.0, 0, 1.5);
     const polarity = options.polarity ?? "light";
-    const seed = Math.abs(Math.round(options.seed ?? 1923)) % 9999;
+    const seed = Math.abs(Math.round(options.seed ?? 1450)) % 9999;
     const effects = [
         "body-press",
         "letterpress",
@@ -258,7 +258,7 @@ export function buildInkShaderDefsMarkup(options = {}) {
         "woodblock",
         "rubber-stamp",
         "risograph",
-        "folio-etch",
+        "copperplate",
     ];
     const filters = effects
         .map((effect, idx) => {
@@ -279,7 +279,7 @@ export function buildInkShaderDefsMarkup(options = {}) {
             misoX: r.misoX ? r.misoX * k : 0,
             misoY: r.misoY ? r.misoY * k : 0,
             overprintColor: r.overprintColor,
-            isHairline: effect === "folio-etch",
+            isHairline: effect === "copperplate",
             inkType: effect === "colored-ink" ? "vermilion" : "carbon",
         });
     })
@@ -326,7 +326,7 @@ export function upsertCustomInkFilter(params, options = {}) {
     const prefix = sanitizeFilterPrefix(options.prefix);
     const polarity = params.polarity ?? options.polarity ?? "light";
     const intensity = options.intensity ?? 1.0;
-    const seed = options.seed ?? 1923;
+    const seed = options.seed ?? 1450;
     const resolved = resolveCustomInkParams(params, { polarity, intensity, seed });
     const filterId = `${prefix}-dyn-${shortHash(resolved.key)}`;
     const filterUrl = `url(#${filterId})`;
