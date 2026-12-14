@@ -86,13 +86,15 @@ test("2. All 6 paper stocks, 8 ink chemistries, and 9 sub-Nyquist analog ink sha
   assert.equal(INK_SHADERS.lithograph.debossOffset, 0);
 });
 
-test("3. SVG filter shader plate emits all 9 smooth analog filters with ZERO feMorphology pixelation", () => {
+test("3. SVG filter shader plate emits all 9 smooth analog filters with ZERO feMorphology & ZERO feDisplacementMap pixel-shifting", () => {
   assert.equal(sanitizeFilterPrefix("!!!"), "pw");
   const lightSvg = buildInkShaderDefsMarkup({ prefix: "cw", intensity: 1.0, polarity: "light" });
   const darkSvg = buildInkShaderDefsMarkup({ prefix: "cw", intensity: 1.0, polarity: "dark" });
 
   assert.ok(!lightSvg.includes("<feMorphology"), "Zero <feMorphology> tags allowed (prevents blocky 1px pixel stairs)");
   assert.ok(!darkSvg.includes("<feMorphology"), "Zero <feMorphology> tags allowed in dark mode");
+  assert.ok(!lightSvg.includes("<feDisplacementMap"), "Zero <feDisplacementMap> tags allowed (prevents Skia pixel-shifting & wavy cartoon edges)");
+  assert.ok(!darkSvg.includes("<feDisplacementMap"), "Zero <feDisplacementMap> tags allowed in dark mode");
 
   for (const id of [
     "cw-body-press",

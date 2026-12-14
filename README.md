@@ -31,8 +31,9 @@
 1. **True Zero-Repetition Full-Sheet Paper (`background-repeat: no-repeat; background-size: cover`)**:
    - Synthesizes **one continuous, non-periodic full-viewport archival sheet** via domain-warped pixel-space GLSL 300 es fBm (`uAperiodic = 1.0`) — **NO tile grid, NO modulo wrap, NO repeating fibers or flecks anywhere on screen**.
    - Composites smooth sub-Nyquist Arches felt dimples, flatbed-scanner margin aging, faint press-bed handling impressions, and thousands of **100% unique curved anti-aliased cellulose fibers** with northwest-lit micro-shadows.
-2. **Zero-Pixelation Sub-Nyquist Analog Ink Shaders (Zero `<feMorphology>`)**:
-   - Eliminates blocky 1px square pixel stairs and harsh bitmap noise by keeping every organic turbulence octave strictly sub-Nyquist (`<= 0.24`), pre-smoothing every mask, and modeling Heidelberg **ink-squeeze perimeter beads** via continuous Difference-of-Gaussians optics.
+2. **Zero-Pixel-Shift Reaction-Diffusion Capillary Ink Shaders (ZERO `<feDisplacementMap>`, ZERO `<feMorphology>`)**:
+   - Cast metal movable type is rigid solid lead — straight stems never warp or pixel-shift like a cartoon displacement filter! Instead, `@theesfeld/presswork` models true **Reaction-Diffusion Capillary Level-Set optics** (`blur(SourceAlpha) * (base + wick * cottonFiber) -> smooth floating-point ramp`) so edges carry microscopic optical ink-gain, natural rounded ink-traps, and cotton-fiber absorption with **zero Skia pixel shifting and zero 1px bitmap stairs**.
+   - Adds Heidelberg **ink-squeeze perimeter beads** (continuous Difference-of-Gaussians squash ring), velvety sub-Nyquist paper tooth inside strokes, uneven brayer roller density, and photographic platen relief.
    - Includes **`body-press` (`.pw-ink-body`)** so even 12–17px body paragraphs, captions, and content copy look set in hot-metal Linotype movable type pressed into cotton rag rather than sterile digital LCD fonts.
 3. **Per-Element Physical Ink Variables (`inkType`, `viscosity`, `bleed`, `pressure`, `tooth`, `rollerVariation`, `roughness`)**:
    - Control exact ink physics on ANY individual heading, paragraph, numeral, or graphic! Every unique parameter combination compiles & deduplicates cleanly into the global SVG shader plate.
@@ -45,7 +46,7 @@
 | `pressure` | `0.0` (flat litho) .. `1.0` (40-ton platen) | Mechanical indentation: clipped inner cavity shadow + sunlit lower-right cotton rim |
 | `tooth` | `0.0` (hot-press) .. `1.0` (heavy stone) | Velvety paper-valley show-through inside ink strokes |
 | `rollerVariation` | `0.0` .. `1.0` | Authentic low-frequency uneven brayer / cylinder inking across lines of type |
-| `roughness` | `0.0` .. `1.0` | Organic movable-type / carved woodblock edge character |
+| `roughness` | `0.0` .. `1.0` | Capillary wicking micro-character along cotton fibers |
 
 ---
 
@@ -53,7 +54,7 @@
 
 ### Install
 ```bash
-npm install --allow-git=all github:theesfeld/presswork#v0.3.0
+npm install --allow-git=all github:theesfeld/presswork#v0.4.0
 ```
 
 ### React 18 / React 19 / Next.js App Router (`"use client"`)

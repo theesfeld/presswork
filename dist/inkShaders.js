@@ -18,20 +18,24 @@ function shortHash(input) {
     return (h >>> 0).toString(36);
 }
 /**
- * Core Analog Sub-Nyquist Printmaking Filter Builder.
+ * Core Photographic Optical Printmaking Filter Builder (v0.4.0).
  *
- * ZERO `feMorphology` (eliminates integer 1px square stair-stepping).
- * ALL noise frequencies stay strictly sub-Nyquist (`<= 0.24`) and are smoothly low-pass
- * filtered (`feGaussianBlur stdDeviation="0.32"`) before compositing so typography looks
- * 100% photographic and analog — NEVER pixelated or digital.
+ * ZERO `<feDisplacementMap>` (eliminates Chromium/Skia integer pixel-shifting & wavy cartoon edges!).
+ * ZERO `<feMorphology>` (eliminates 1px square bitmap stair-stepping!).
  *
- * Models real physical ink-on-paper variables:
- * - `viscosity` (0..1): low = fluid spreading ink; high = stiff linseed ink with smooth DoG perimeter ink-squeeze bead.
- * - `bleed` (0..1): organic capillary fiber wicking halo around stems & serifs.
- * - `pressure` (0..1): mechanical platen indentation (clipped inner cavity shadow + sunlit lower-right cotton rim).
- * - `tooth` (0..1): smooth velvety paper-valley show-through inside ink strokes.
- * - `rollerVariation` (0..1): authentic uneven brayer / cylinder inking across lines of type.
- * - `roughness` (0..1): organic movable-type / woodcut edge displacement.
+ * Cast metal movable type is RIGID SOLID LEAD: straight vertical stems stay straight and noble.
+ * Authentic printmaking realism comes from 5 true physical ink-on-paper phenomena:
+ *  1. **Reaction-Diffusion Capillary Level-Set**: `blur(SourceAlpha) * (base + wick * cottonFiber)`
+ *     passed through a smooth floating-point anti-aliased alpha ramp — gently rounds harsh 90° digital
+ *     corners into real optical ink-gain and microscopic cotton-fiber feathering with ZERO pixel shift!
+ *  2. **Ink-Squeeze Perimeter Bead ("Squash Ring")**: Platen pressure pushes viscous ink slightly
+ *     toward the glyph rim, leaving a richer carbon/mineral edge and slightly more translucent core.
+ *  3. **Velvety Sub-Nyquist Paper Tooth**: Smooth low-passed cotton valleys show faintly through
+ *     the ink stroke interior (`84%–97%` optical density) so pigment sits IN the paper, never on top.
+ *  4. **Uneven Brayer / Cylinder Roller Transfer**: Gentle low-frequency press-roller density across
+ *     lines of type so repeated glyphs (`S`, `S`, `E`, `E`) carry natural pressroom micro-variation.
+ *  5. **Photographic Platen Impression Relief + Soft Capillary Halo**: Clipped inner top-left platen
+ *     shadow, whisper-soft sunlit lower-right cotton shoulder, and fiber-modulated optical ink-bleed aura.
  */
 export function buildAnalogInkFilterMarkup(filterId, params) {
     const isDark = params.polarity === "dark";
@@ -45,61 +49,82 @@ export function buildAnalogInkFilterMarkup(filterId, params) {
     const deboss = clamp(params.debossOffset, 0, 1.4);
     const visc = clamp(params.viscosity, 0, 1);
     const roller = clamp(params.rollerVariation, 0, 1);
-    // Calibrated smooth rim & inner cavity tones
-    const rimHighlightColor = isDark ? "#3E3932" : "#FFFDF6";
-    const rimHighlightOpacity = fmt(clamp((isDark ? 0.36 : 0.78) * Math.min(deboss / 0.85, 1.15), 0, 0.86));
+    // 1. Reaction-Diffusion Capillary Ink-Gain & Optical Corner Softening (ZERO pixel shift!)
+    const spreadRadius = clamp(0.16 + bleedStd * 0.34 + edgeScale * 0.11, 0.14, 0.56);
+    const pigmentBlur = clamp(spreadRadius * 0.75, 0.12, 0.38);
+    const wickStrength = clamp(edgeScale * 0.16 + bleedOp * 0.24, 0.05, 0.36);
+    const wickBase = 1.0 - wickStrength * 0.48;
+    // Soft photographic optical ramp (lower viscosity = softer absorbed paper edge; higher = crisper cast edge)
+    const rampSlope = clamp(2.15 + visc * 0.85, 2.0, 3.0);
+    const rampIntercept = -(rampSlope * 0.485 - 0.5);
+    // 2. Calibrated smooth rim & inner platen cavity tones
+    const rimHighlightColor = isDark ? "#3C3730" : "#FFFDF6";
+    const rimHighlightOpacity = fmt(clamp((isDark ? 0.32 : 0.72) * Math.min(deboss / 0.85, 1.15), 0, 0.82));
     const innerBiteColor = isDark ? "#050404" : "#120F0B";
-    const innerBiteOpacity = fmt(clamp((isDark ? 0.34 : 0.24) * Math.min(deboss / 0.85, 1.15), 0, 0.42));
-    // Smooth sub-Nyquist analog tooth modulation (velvety organic grain, ZERO 1px pixelation!)
-    const toothSlope = fmt(0.45 + tooth * 1.65);
-    const toothIntercept = fmt(1.0 - (0.14 + tooth * 0.74));
-    // Low-frequency uneven brayer / press-roller density across lines (0.86..1.00)
-    const rollerSlope = fmt(0.28 * roller);
-    const rollerIntercept = fmt(1.0 - 0.15 * roller);
-    // Smooth analog ink-squeeze edge bead strength driven by viscosity
-    const beadCoreBlur = fmt(0.55 + visc * 0.35);
-    const beadKeepCore = fmt(clamp(1.0 - tooth * 0.48, 0.42, 0.96));
-    const xPad = params.misoX ? "-10%" : "-8%";
-    const wPad = params.misoX ? "120%" : "116%";
-    const yPad = params.isHairline ? "-150%" : "-22%";
-    const hPad = params.isHairline ? "400%" : "144%";
-    const toothFreqAttr = params.anisotropicWood ? `0.022 ${fmt(Math.min(toothFreq, 0.20))}` : fmt(toothFreq);
+    const innerBiteOpacity = fmt(clamp((isDark ? 0.28 : 0.20) * Math.min(deboss / 0.85, 1.15), 0, 0.36));
+    // 3. Smooth velvety paper-tooth show-through inside ink strokes (strictly sub-Nyquist + pre-blurred)
+    const toothSlope = fmt(0.32 + tooth * 1.15);
+    const toothIntercept = fmt(1.0 - (0.10 + tooth * 0.54));
+    // 4. Low-frequency uneven brayer / cylinder press-roller ink transfer across lines
+    const rollerSlope = fmt(0.24 * roller);
+    const rollerIntercept = fmt(1.0 - 0.12 * roller);
+    // 5. Smooth analog ink-squeeze perimeter bead ("squash halo") driven by viscosity
+    const beadCoreBlur = fmt(0.62 + visc * 0.38);
+    const beadKeepCore = fmt(clamp(1.0 - tooth * 0.32, 0.58, 0.96));
+    const xPad = params.misoX ? "-10%" : "-6%";
+    const wPad = params.misoX ? "120%" : "112%";
+    const yPad = params.isHairline ? "-150%" : "-18%";
+    const hPad = params.isHairline ? "400%" : "136%";
+    const toothFreqAttr = params.anisotropicWood ? `0.022 ${fmt(Math.min(toothFreq * 0.85, 0.18))}` : fmt(toothFreq * 0.85);
+    const fiberFreqAttr = fmt(clamp(edgeFreq * 1.55, 0.05, 0.16));
     const hasMiso = Boolean(params.misoX && Math.abs(params.misoX) > 0.01);
     const hasColoredNoInnerBlack = params.inkType && params.inkType !== "carbon" && params.inkType !== "sepia" && params.inkType !== "custom";
     return `
     <filter id="${filterId}" x="${xPad}" y="${yPad}" width="${wPad}" height="${hPad}" color-interpolation-filters="sRGB">
-      <!-- 1. Sub-Nyquist organic cotton-fiber edge displacement (pre-smoothed to eliminate pixel stairs) -->
-      <feTurbulence type="fractalNoise" baseFrequency="${fmt(edgeFreq)}" numOctaves="3" seed="${seed}" result="pwEdgeNoiseRaw" />
-      <feGaussianBlur in="pwEdgeNoiseRaw" stdDeviation="0.45" result="pwEdgeNoise" />
-      <feDisplacementMap in="SourceGraphic" in2="pwEdgeNoise" scale="${fmt(edgeScale)}" xChannelSelector="R" yChannelSelector="G" result="pwWicked" />
+      <!-- 1. Zero-Displacement Reaction-Diffusion Capillary Level-Set (ZERO feDisplacementMap / ZERO pixel shift!) -->
+      <feGaussianBlur in="SourceAlpha" stdDeviation="${fmt(spreadRadius)}" result="pwBlurA" />
+      <feTurbulence type="fractalNoise" baseFrequency="${fiberFreqAttr}" numOctaves="3" seed="${seed}" result="pwFiberRaw" />
+      <feGaussianBlur in="pwFiberRaw" stdDeviation="0.55" result="pwFiberSmooth" />
+      <feColorMatrix in="pwFiberSmooth" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.34 0.33 0.33 0 0" result="pwFiberA" />
+      <feComposite in="pwBlurA" in2="pwFiberA" operator="arithmetic" k1="${fmt(wickStrength)}" k2="${fmt(wickBase)}" k3="0" k4="0" result="pwWickField" />
+      <feComponentTransfer in="pwWickField" result="pwInkMask">
+        <feFuncA type="linear" slope="${fmt(rampSlope)}" intercept="${fmt(rampIntercept)}" />
+      </feComponentTransfer>
 
-      <!-- 2. Smooth analog ink-squeeze perimeter bead (ZERO blocky feMorphology!) + velvety paper tooth inside core -->
-      <feGaussianBlur in="pwWicked" stdDeviation="${beadCoreBlur}" result="pwInnerSoft" />
-      <feComposite in="pwWicked" in2="pwInnerSoft" operator="out" result="pwSmoothBead" />
+      <!-- Carry exact true CSS pigment color(s) cleanly into the smooth capillary ink mask -->
+      <feGaussianBlur in="SourceGraphic" stdDeviation="${fmt(pigmentBlur)}" result="pwPigmentBlur" />
+      <feComponentTransfer in="pwPigmentBlur" result="pwPigmentSolid">
+        <feFuncA type="linear" slope="6" intercept="0" />
+      </feComponentTransfer>
+      <feComposite in="pwPigmentSolid" in2="pwInkMask" operator="in" result="pwShapedInk" />
+
+      <!-- 2. Smooth Ink-Squeeze Perimeter Bead ("squash ring") + velvety paper tooth inside stroke core -->
+      <feGaussianBlur in="pwShapedInk" stdDeviation="${beadCoreBlur}" result="pwInnerSoft" />
+      <feComposite in="pwShapedInk" in2="pwInnerSoft" operator="out" result="pwSmoothBead" />
 
       <feTurbulence type="fractalNoise" baseFrequency="${toothFreqAttr}" numOctaves="2" seed="${seed + 11}" result="pwToothRaw" />
-      <feGaussianBlur in="pwToothRaw" stdDeviation="0.32" result="pwToothSmooth" />
+      <feGaussianBlur in="pwToothRaw" stdDeviation="0.45" result="pwToothSmooth" />
       <feColorMatrix in="pwToothSmooth" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0.34 0.33 0.33 0 0" result="pwToothAlpha" />
       <feComponentTransfer in="pwToothAlpha" result="pwToothMask">
         <feFuncA type="linear" slope="${toothSlope}" intercept="${toothIntercept}" />
       </feComponentTransfer>
-      <feComposite in="pwWicked" in2="pwToothMask" operator="in" result="pwToothedBody" />
+      <feComposite in="pwShapedInk" in2="pwToothMask" operator="in" result="pwToothedBody" />
 
-      <!-- Blend rich pressurized perimeter bead over softly toothed body -->
+      <!-- Merge pressurized outer perimeter ink bead over velvety paper-textured stroke interior -->
       <feComponentTransfer in="pwToothedBody" result="pwBodyGain">
         <feFuncA type="linear" slope="${beadKeepCore}" intercept="0" />
       </feComponentTransfer>
       <feComponentTransfer in="pwSmoothBead" result="pwBeadGain">
-        <feFuncA type="linear" slope="${fmt(0.42 + visc * 0.58)}" intercept="0" />
+        <feFuncA type="linear" slope="${fmt(0.45 + visc * 0.55)}" intercept="0" />
       </feComponentTransfer>
       <feMerge result="pwBeadedInk">
         <feMergeNode in="pwBodyGain" />
         <feMergeNode in="pwBeadGain" />
       </feMerge>
 
-      <!-- 3. Subtle low-frequency uneven brayer / press-roller ink density across text -->
+      <!-- 3. Subtle low-frequency uneven brayer / press-roller ink transfer across lines of type -->
       ${roller > 0.02
-        ? `<feTurbulence type="fractalNoise" baseFrequency="0.012 0.036" numOctaves="2" seed="${seed + 23}" result="pwRollerRaw" />
+        ? `<feTurbulence type="fractalNoise" baseFrequency="0.009 0.028" numOctaves="2" seed="${seed + 23}" result="pwRollerRaw" />
       <feColorMatrix in="pwRollerRaw" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0.34 0.33 0.33 0 0" result="pwRollerAlpha" />
       <feComponentTransfer in="pwRollerAlpha" result="pwRollerMask">
         <feFuncA type="linear" slope="${rollerSlope}" intercept="${rollerIntercept}" />
@@ -107,33 +132,33 @@ export function buildAnalogInkFilterMarkup(filterId, params) {
       <feComposite in="pwBeadedInk" in2="pwRollerMask" operator="in" result="pwPressedInk" />`
         : `<feOffset in="pwBeadedInk" dx="0" dy="0" result="pwPressedInk" />`}
 
-      <!-- 4. Continuous smooth capillary rag-fiber ink bleed halo -->
+      <!-- 4. Fiber-modulated soft optical capillary ink-bleed halo (ZERO displacement!) -->
       ${bleedStd > 0.02 && bleedOp > 0.01
-        ? `<feGaussianBlur in="pwWicked" stdDeviation="${fmt(bleedStd)}" result="pwBleedBlur" />
-      <feDisplacementMap in="pwBleedBlur" in2="pwEdgeNoise" scale="${fmt(edgeScale * 0.72)}" xChannelSelector="R" yChannelSelector="G" result="pwBleedWarp" />
-      <feComponentTransfer in="pwBleedWarp" result="pwBleedHalo">
-        <feFuncA type="linear" slope="${fmt(bleedOp)}" intercept="0" />
+        ? `<feGaussianBlur in="pwShapedInk" stdDeviation="${fmt(bleedStd * 0.92)}" result="pwBleedSoft" />
+      <feComposite in="pwBleedSoft" in2="pwFiberA" operator="in" result="pwBleedFiber" />
+      <feComponentTransfer in="pwBleedFiber" result="pwBleedHalo">
+        <feFuncA type="linear" slope="${fmt(bleedOp * 0.72)}" intercept="0" />
       </feComponentTransfer>`
         : `<feFlood flood-opacity="0" result="pwBleedHalo" />`}
 
-      <!-- 5. Mechanical platen indentation (lower-right sunlit cotton rim + optional clipped top-left inner cavity shadow) -->
+      <!-- 5. Photographic platen indentation (lower-right sunlit cotton shoulder + clipped top-left inner bite) -->
       ${deboss > 0.05
-        ? `<feOffset in="pwWicked" dx="${fmt(deboss * 0.22)}" dy="${fmt(deboss)}" result="pwRimShift" />
-      <feGaussianBlur in="pwRimShift" stdDeviation="0.22" result="pwRimSoft" />
+        ? `<feOffset in="pwShapedInk" dx="${fmt(deboss * 0.20)}" dy="${fmt(deboss * 0.78)}" result="pwRimShift" />
+      <feGaussianBlur in="pwRimShift" stdDeviation="0.32" result="pwRimSoft" />
       <feFlood flood-color="${rimHighlightColor}" flood-opacity="${rimHighlightOpacity}" result="pwRimFlood" />
       <feComposite in="pwRimFlood" in2="pwRimSoft" operator="in" result="pwRimHighlight" />`
         : `<feFlood flood-opacity="0" result="pwRimHighlight" />`}
       ${deboss > 0.45 && !hasColoredNoInnerBlack
         ? `<feFlood flood-color="${innerBiteColor}" flood-opacity="${innerBiteOpacity}" result="pwInnerFlood" />
-      <feComposite in="pwInnerFlood" in2="pwWicked" operator="out" result="pwOutsideMask" />
-      <feOffset in="pwOutsideMask" dx="${fmt(deboss * 0.26)}" dy="${fmt(deboss * 0.52)}" result="pwOutsideShift" />
-      <feGaussianBlur in="pwOutsideShift" stdDeviation="0.38" result="pwInnerBlur" />
-      <feComposite in="pwInnerBlur" in2="pwWicked" operator="in" result="pwInnerDeboss" />`
+      <feComposite in="pwInnerFlood" in2="pwShapedInk" operator="out" result="pwOutsideMask" />
+      <feOffset in="pwOutsideMask" dx="${fmt(deboss * 0.24)}" dy="${fmt(deboss * 0.48)}" result="pwOutsideShift" />
+      <feGaussianBlur in="pwOutsideShift" stdDeviation="0.46" result="pwInnerBlur" />
+      <feComposite in="pwInnerBlur" in2="pwShapedInk" operator="in" result="pwInnerDeboss" />`
         : `<feFlood flood-opacity="0" result="pwInnerDeboss" />`}
 
-      <!-- 6. Final analog optical merge (plus optional dual-drum subtractive risograph overprint) -->
+      <!-- 6. Final photographic optical merge (plus optional dual-drum subtractive risograph overprint) -->
       ${hasMiso
-        ? `<feOffset in="pwWicked" dx="${fmt(params.misoX ?? 1.2)}" dy="${fmt(params.misoY ?? 0.8)}" result="pwMisoShift" />
+        ? `<feOffset in="pwShapedInk" dx="${fmt(params.misoX ?? 1.2)}" dy="${fmt(params.misoY ?? 0.8)}" result="pwMisoShift" />
       <feFlood flood-color="${params.overprintColor ?? "#B82924"}" flood-opacity="${fmt(isDark ? 0.42 : 0.48)}" result="pwMisoColor" />
       <feComposite in="pwMisoColor" in2="pwMisoShift" operator="in" result="pwMisoSolid" />
       <feComposite in="pwMisoSolid" in2="pwToothMask" operator="in" result="pwMisoDrum" />

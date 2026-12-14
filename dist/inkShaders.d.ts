@@ -11,20 +11,24 @@ export interface InkShaderPlateOptions {
 }
 export declare function sanitizeFilterPrefix(raw?: string): string;
 /**
- * Core Analog Sub-Nyquist Printmaking Filter Builder.
+ * Core Photographic Optical Printmaking Filter Builder (v0.4.0).
  *
- * ZERO `feMorphology` (eliminates integer 1px square stair-stepping).
- * ALL noise frequencies stay strictly sub-Nyquist (`<= 0.24`) and are smoothly low-pass
- * filtered (`feGaussianBlur stdDeviation="0.32"`) before compositing so typography looks
- * 100% photographic and analog — NEVER pixelated or digital.
+ * ZERO `<feDisplacementMap>` (eliminates Chromium/Skia integer pixel-shifting & wavy cartoon edges!).
+ * ZERO `<feMorphology>` (eliminates 1px square bitmap stair-stepping!).
  *
- * Models real physical ink-on-paper variables:
- * - `viscosity` (0..1): low = fluid spreading ink; high = stiff linseed ink with smooth DoG perimeter ink-squeeze bead.
- * - `bleed` (0..1): organic capillary fiber wicking halo around stems & serifs.
- * - `pressure` (0..1): mechanical platen indentation (clipped inner cavity shadow + sunlit lower-right cotton rim).
- * - `tooth` (0..1): smooth velvety paper-valley show-through inside ink strokes.
- * - `rollerVariation` (0..1): authentic uneven brayer / cylinder inking across lines of type.
- * - `roughness` (0..1): organic movable-type / woodcut edge displacement.
+ * Cast metal movable type is RIGID SOLID LEAD: straight vertical stems stay straight and noble.
+ * Authentic printmaking realism comes from 5 true physical ink-on-paper phenomena:
+ *  1. **Reaction-Diffusion Capillary Level-Set**: `blur(SourceAlpha) * (base + wick * cottonFiber)`
+ *     passed through a smooth floating-point anti-aliased alpha ramp — gently rounds harsh 90° digital
+ *     corners into real optical ink-gain and microscopic cotton-fiber feathering with ZERO pixel shift!
+ *  2. **Ink-Squeeze Perimeter Bead ("Squash Ring")**: Platen pressure pushes viscous ink slightly
+ *     toward the glyph rim, leaving a richer carbon/mineral edge and slightly more translucent core.
+ *  3. **Velvety Sub-Nyquist Paper Tooth**: Smooth low-passed cotton valleys show faintly through
+ *     the ink stroke interior (`84%–97%` optical density) so pigment sits IN the paper, never on top.
+ *  4. **Uneven Brayer / Cylinder Roller Transfer**: Gentle low-frequency press-roller density across
+ *     lines of type so repeated glyphs (`S`, `S`, `E`, `E`) carry natural pressroom micro-variation.
+ *  5. **Photographic Platen Impression Relief + Soft Capillary Halo**: Clipped inner top-left platen
+ *     shadow, whisper-soft sunlit lower-right cotton shoulder, and fiber-modulated optical ink-bleed aura.
  */
 export declare function buildAnalogInkFilterMarkup(filterId: string, params: {
     edgeFreq: number;
