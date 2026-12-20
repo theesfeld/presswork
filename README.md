@@ -1,5 +1,7 @@
 # `@theesfeld/presswork`
 
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](https://github.com/the-shop/mitnc/blob/main/LICENSE)
+
 > **True zero-repetition photorealistic scanned-paper substrates & zero-displacement capillary printmaking shaders for the web.**
 > Zero runtime dependencies. Hardware WebGL2 GLSL 300 es + fast bicubic Canvas2D fallback + zero-pixel-shift Reaction-Diffusion Capillary Level-Set SVG shaders (headlines, body paragraphs, mineral pigments, letterpress, stone lithography, woodblock, risograph, copperplate). Works anywhere: vanilla HTML/CSS/JS, React 18/19, Next.js App Router, Vue, Svelte.
 
@@ -161,4 +163,5 @@ export function EditorialPage() {
 - Hardware WebGL2 with `failIfMajorPerformanceCaveat: true` + automatic fast bicubic Canvas2D fallback + WebP encoding.
 
 ## License
-MIT © TJ Theesfeld
+Source-Available under the [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE) (`SPDX-License-Identifier: LicenseRef-MITNC-1.0`, upstream spec: [the-shop/mitnc](https://github.com/the-shop/mitnc)).
+`Copyright (c) 2026 TJ Theesfeld <william@theesfeld.net>`
