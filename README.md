@@ -1,43 +1,42 @@
 # `@theesfeld/presswork`
 
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?logo=typescript&logoColor=white)](package.json)
+[![Zero Dependencies](https://img.shields.io/badge/dependencies-0-2ea44f)](package.json)
+[![WebGL2 + SVG](https://img.shields.io/badge/render-WebGL2%20%2B%20Canvas2D%20%2B%20SVG-555555)](src)
 [![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](https://github.com/the-shop/mitnc/blob/main/LICENSE)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-theesfeld-FFDD00?logo=buymeacoffee&logoColor=111111)](https://buymeacoffee.com/theesfeld)
+[![GitHub Sponsors](https://img.shields.io/badge/Sponsor-theesfeld-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/theesfeld)
 
-> **True zero-repetition photorealistic scanned-paper substrates & zero-displacement capillary printmaking shaders for the web.**
-> Zero runtime dependencies. Hardware WebGL2 GLSL 300 es + fast bicubic Canvas2D fallback + zero-pixel-shift Reaction-Diffusion Capillary Level-Set SVG shaders (headlines, body paragraphs, mineral pigments, letterpress, stone lithography, woodblock, risograph, copperplate). Works anywhere: vanilla HTML/CSS/JS, React 18/19, Next.js App Router, Vue, Svelte.
+i wanted paper textures and letterpress/printmaking ink shaders for the web that actually look printed instead of tiled stock PNGs or blurry CSS shadows. zero runtime dependencies — generates one continuous non-repeating paper sheet via WebGL2 (with a Canvas2D fallback) and couples SVG ink filters directly to the paper grain. works in plain HTML/CSS/JS, React 18/19, Next.js, Vue, or Svelte.
 
 ---
 
-## Live Specimens (100% Procedural HTML/CSS/SVG/WebGL2 — Zero Stock Photos, Zero Tiling)
+## specimens
 
-### 300gsm Uncoated Cotton Rag — Full Type Specimen (Headlines + Hot-Metal Body Copy)
-*Single continuous non-repeating 1600×1050 cotton rag sheet + per-element `viscosity` / `bleed` / `pressure` / `inkType` shaders + `.pw-ink-body` Linotype body text + full-sheet scan overprint veil:*
+### 300gsm uncoated cotton rag (`cotton-rag`)
+*single continuous 1600×1050 cotton rag sheet with per-element `viscosity`, `bleed`, `pressure`, and `inkType` shaders plus `.pw-ink-body` body text:*
 
 ![300gsm Uncoated Cotton Rag Specimen](assets/specimen-cotton-rag.png)
 
-### Macro Close-Up — Zero-Displacement Capillary Ink-Gain, Platen Bite & Hot-Metal Body Copy
+### macro close-up (ink bleed, platen bite & body copy)
 ![Macro Close-Up of Capillary Ink Bleed and Hot-Metal Body Text](assets/macro-ink-bleed.png)
 
-### Archival Paper Stocks & Polarity Gallery
+### more paper stocks
 
-| Mould-Made European Laid Archival (`laid-archival`) | Aged Wood-Pulp Newsprint (`aged-newsprint`) |
+| European laid archival (`laid-archival`) | aged newsprint (`aged-newsprint`) |
 | :---: | :---: |
 | ![Laid Archival Paper Specimen](assets/specimen-laid-archival.png) | ![Aged Wood-Pulp Newsprint Specimen](assets/specimen-aged-newsprint.png) |
 
-### Darkroom Bavarian Lithograph Stone (`darkroom-litho`, Dark Polarity)
+### darkroom lithograph stone (`darkroom-litho`, dark mode)
 ![Darkroom Litho Stone Specimen](assets/specimen-darkroom-litho.png)
 
 ---
 
-## Why It Looks Physically Printed (Not Digital)
+## how it works
 
-1. **True 1:1 Full-Resolution Photographic Archival Paper (ZERO Fake Crinkling, ZERO Drawn Strands, ZERO Tiling)**:
-   - Synthesizes **one continuous, non-repeating full-viewport sheet** using fast 1:1 Kajanto cotton-flocculation micro-relief (`1–4px` dry velvety felt nap with northwest studio micro-shading, gentle single-sheet daylight falloff, crisp 1:1 brass-wire laid lines, and sparse microscopic cotton-hull pinpricks) — **NO puffy Perlin bumps, NO cartoon drawn hair strands, NO repeating tile grid**.
-2. **Paper-Coupled `<feImage>` Ink Shaders (ZERO `<feDisplacementMap>`, ZERO `<feMorphology>`)**:
-   - Feeds the active paper stock's **exact 1:1 heightfield & cotton capillary map directly into every SVG ink filter via `<feImage>`** so **every printed letter, numeral, stamp, and brass border rule physically carries the real paper texture inside its ink**!
-   - Cast-metal stems stay architecturally straight (zero Skia pixel-shifting), framed by the unmistakable **letterpress ink-squeeze perimeter ring ("squash halo")**, paper-grained stroke interiors, **visible wet capillary fiber bleed**, uneven cylinder brayer variation, and **physical 3D platen indentation** (clipped top-left inner cavity shadow + sunlit lower-right cotton ridge + soft compression dip).
-   - Includes **`body-press` (`.pw-ink-body`)** so even 12–19px body paragraphs carry warm hot-metal Linotype impression and paper texture rather than sterile LCD vector text.
-3. **Per-Element Physical Ink Variables (`inkType`, `viscosity`, `bleed`, `pressure`, `tooth`, `rollerVariation`, `roughness`)**:
-   - Control exact ink physics on ANY individual heading, paragraph, numeral, border, or graphic. Every unique parameter combination compiles and deduplicates cleanly into the global SVG shader plate.
+1. **one continuous non-repeating paper sheet**: synthesizes a full-viewport sheet at 1:1 resolution (cotton flocculation, subtle daylight falloff, brass-wire laid lines, tiny flecks) instead of tiling a repeating square texture.
+2. **paper-coupled `<feImage>` ink shaders**: feeds the active paper heightfield and fiber map straight into each SVG ink filter so headlines, body text (`.pw-ink-body`), stamps, and rules pick up the actual paper grain underneath them without pixel-shifting letterforms.
+3. **per-element ink controls**: set `inkType`, `viscosity`, `bleed`, `pressure`, `tooth`, `distress`, `movable`, `lines`, `rollerVariation`, and `roughness` on any element — identical parameter sets share a compiled filter automatically.
 
 | Variable | Range / Values | Physical Pressroom Effect |
 | --- | --- | --- |
